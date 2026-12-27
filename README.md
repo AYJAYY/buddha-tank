@@ -1,0 +1,65 @@
+# Buddha Tank
+
+Cambodian-inspired temple ruins for a small aquarium: 13 designs in 20 STL files, made to print in PETG without supports.
+
+![All 13 designs](renders/catalogue_small.jpg)
+
+> **Status:** sliced and checked, but not yet test printed. Start with the stupa.
+
+## The set
+
+| # | Design | Size (mm) | Print time* |
+|---|---|---|---|
+| 1 | [Angkor Wat](stl/01_angkor_wat.stl) | 98 x 73 x 69 | 4 h 50 m |
+| 2 | [Ruined gateway](stl/02_ruined_gateway.stl) | 73 x 35 x 85 | 2 h 45 m |
+| 3 | [Tall tower](stl/03_tall_tower.stl) | 49 x 49 x 91 | 2 h 25 m |
+| 4 | [Collapsed tower](stl/04_collapsed_tower.stl) | 49 x 49 x 52 | 1 h 30 m |
+| 5 | [Brick temple wall](stl/05_brick_wall.stl) | 90 x 14 x 62 | 1 h 35 m |
+| 6 | [Brick corner](stl/06_brick_corner.stl) | 66 x 66 x 65 | 2 h 15 m |
+| 7 | [Gallery ruin](stl/07_gallery_ruin.stl) | 95 x 24 x 87 | 2 h 10 m |
+| 8 | Scatter, 6 parts (`stl/08a` to `08f`) | up to 58 long | 2 h 30 m total |
+| 9 | [Cave temple](stl/09_cave_temple.stl) | 103 x 67 x 60 | 5 h 10 m |
+| 10 | [Cliff shrine](stl/10_cliff_shrine.stl) | 85 x 62 x 74 | 3 h 35 m |
+| 11 | [Stupa](stl/11a_stupa.stl) | 31 x 31 x 52 | 45 m |
+| | [Naga guardian](stl/11b_naga_guardian.stl) | 35 x 23 x 64 | 55 m |
+| 12 | [Lotus plinth](stl/12_lotus_plinth.stl), a base for your own statue | 112 x 92 x 24 | 2 h 30 m |
+| 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 47 x 44 x 81 | 1 h 10 m |
+| | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 51 x 44 x 55 | 1 h |
+
+*PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers.
+
+## Printing
+
+- **Material:** plain PETG, one colour
+- **Scale:** 100%
+- **Supports:** off
+- **Infill:** 5-10%
+- **Orientation:** as supplied. The lotus plinth prints upside down
+
+The thin walls inside the hollow pieces are part of the model, not supports. Leave them in.
+
+See **[PRINTING.md](PRINTING.md)** for weights, print order and full instructions.
+
+## Using them in an aquarium
+
+- Tilt each piece under water until the bubbles stop. Hold the scatter parts, stupa and naga upside down to fill them.
+- The pieces are light in water, so test that they sink in a bucket and bury the bases of the larger ones slightly.
+- Remove strings and sharp edges, then rinse and soak before use.
+- No filament is guaranteed aquarium-safe. Check with the maker.
+
+## Example layouts
+
+Shown in a 14.5 inch cube tank. The blue shape stands in for a statue.
+
+| Temple | Ruins | Rocks |
+|---|---|---|
+| ![Temple layout](renders/layout_temple.png) | ![Ruins layout](renders/layout_ruins.png) | ![Rocks layout](renders/layout_rocks.png) |
+
+## What's in the repo
+
+| Path | Contents |
+|---|---|
+| `stl/` | Print-ready models |
+| `renders/` | Catalogue, layouts, and front and back views of each piece |
+| `aquarium_set.blend` | Blender scene with the whole set |
+| `scripts/` | Python scripts that generate, test and render the models. Setup is in [scripts/README.txt](scripts/README.txt) |

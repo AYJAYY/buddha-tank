@@ -1,0 +1,71 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A set of Angkor-inspired aquarium ornaments, generated entirely by Python as solid models and exported as STL for PETG printing on an AnkerMake M5C. `stl/` and `renders/` are generated output: change the scripts, never the STLs.
+
+What every piece must satisfy: Khmer/Cambodian style, one colour, crisp flat faces (no noise or "3D scan" look), no supports inside or out, floods and sinks at 5-10% infill, fish openings either at least 24.5 mm or too small to enter. Files are final size, printed at 100%.
+
+## Environment
+
+Windows, with machine-specific paths. There are two interpreters:
+
+- **Blender's bundled Python 3.10** builds and tests geometry: `C:\Program Files\Blender Foundation\Blender 3.4\3.4\python\bin\python.exe`
+- **`blender -b --python ...`** renders: `C:\Program Files\Blender Foundation\Blender 3.4\blender.exe`. From Git Bash, add `</dev/null`.
+
+`manifold3d` 4.0.0 lives in `scripts/vendor` (gitignored). After a fresh clone, install it with the bundled Python:
+
+```
+python -m pip install --target scripts\vendor manifold3d==4.0.0
+```
+
+`slicer.py` needs PrusaSlicer in `C:\Program Files\Prusa3D\PrusaSlicer` and reads the owner's presets from `%APPDATA%\eufyMake Studio Profile`. **Those presets are read only: never modify them.** Slices use a temporary copy.
+
+## Commands
+
+`python` below means the bundled Python. Pieces are numbered 1-13; 8, 11 and 13 produce several STLs.
+
+```
+python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
+python scripts/verify.py 2 7            # several pieces, one after another
+python scripts/hang.py stl/X.stl        # layers that start in mid-air or step out too far
+python scripts/where.py stl/X.stl 30 proper     # where the slicer adds support (threshold, preset)
+python scripts/section.py 3 out.png 5 20 40     # cross-sections of piece 3 at those heights
+python scripts/profile_time.py stl/X.stl        # print time by height and feature
+
+blender -b --python scripts/look.py -- 02_ruined_gateway front back    # views: front back close low under
+blender -b --python scripts/lineup.py -- catalogue     # or temple, ruins, rocks (tank layouts), blend (aquarium_set.blend)
+```
+
+There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9 and 10. Pieces are independent, so run separate processes in parallel (about four at a time). The full catalogue render takes around 10 minutes.
+
+## Architecture
+
+**Pipeline:** `temple.py`, `brick.py`, `rocks.py` (one function per design) → `solid.py` (shapes and hollowing) → `verify.py` (writes the STL and tests it) → `look.py` / `lineup.py` (renders from the STLs).
+
+Each design function returns a list of `(name, solid, probes)`. The name's numeric prefix (`02_`, `08a_`) matters: `verify.py` uses it to choose test rules and `lineup.py` uses it to find files. Probes are `(label, point, axis)` openings to measure. A new design must be added to `verify.pieces()`, and to `NAMES`/`spots` in `lineup.py`.
+
+**`solid.py`** wraps manifold3d with shared primitives (`stack`, `prism`, `along_x/y`), Khmer details (`arch`, `flame`, `relief`, `colonette`) and damage (`chip`, `ruin`). `S` and `SC` are the minimum printable slopes; use `SC` for anything that steps outward or has convex corners. `WALL = 0.84` is exactly two printed lines. By default, designs are drawn solid and then passed to `hollow()`; pieces 3, 4, 5, 12 and 13 shape their own cavities.
+
+**`hollow()`** works from the top down in layers, opening chambers separated by thin partitions that reach the bed, then adds air and water slits. `_prune()` then goes from the bed up, removing slivers and anything unsupported. Things that are easy to break:
+
+- The layer grid is 0.25 mm, offset by `LIFT`, so no 0.2 or 0.25 mm print layer crosses two steps or lands on a boundary.
+- `rise` is the hidden ceiling slope. 2.5 is support-free even at a 55° threshold. 1.35 is much faster to print but only support-free at the owner's 30° threshold, and is used on the large pieces.
+- `vent=False` (scatter, stupa, naga) means no slits: the user fills the piece by dunking it upside down.
+- `shy` steers slits away from sloping surfaces and also relaxes the outer clean-up limit (rock pieces and the brick corner).
+- Cut openings and tunnels **before** calling `hollow()`. Cutting afterwards leaves ragged partitions that need support.
+- A large "clean-up touched N mm3 of outer wall" message means visible faces are probably being eaten away.
+
+**`field.py`** is the old V2 voxel sculpting engine. Only its flooding and gap measurements are still used, by `verify.py`.
+
+## Judging results
+
+`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces and zen towers are judged on support at 30° only.
+
+Two known FAILs were accepted, both narrow misses on the density margin: `07_gallery_ruin` (about 1.10) and `08c_carved_block` (1.07, plus 0.06 g of support at 55°).
+
+**Always look at front and back renders as well.** Passing pieces have still had torn backs, gaps and eaten faces that no test caught.
+
+The lotus plinth (12) is modelled and printed upside down, and flipped for the catalogue and layouts. Nothing has been physically printed yet; keep `README.md` and `PRINTING.md` in step with any change to sizes, times or instructions.
