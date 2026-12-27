@@ -191,7 +191,9 @@ def angkor_wat():
         return b - (halfspace(az, slope, (x, y, z))[0] ^ box(x - r, x + r, y - r, y + r, z - 8, 100))
     for a in ((44, -25.4, 19, -30, 40, 6.5), (-34.7, 16.7, 29.5, 140, 35, 5.4), (23.6, 8.4, 43, 40, 45, 6.6), (-22, -25.4, 19.4, -80, 35, 4.8), (44, 12, 19.2, 10, 40, 4.6)):
         body = snap(body, *a)
-    return [("01_angkor_wat", whole(sturdy(hollow(whole(body, "angkor"), rise=1.35), neck=.5, least=1.0, z0=13), "angkor"), [])]
+    body = sturdy(hollow(whole(body, "angkor"), rise=1.35), neck=.5, least=1.0, z0=13)
+    body = body - box(40.2, 47, -28, -19, 21, 24)       # the snapped corner tower would end in a sliver too thin to print
+    return [("01_angkor_wat", whole(body, "angkor"), [])]
 
 
 # ---------- gateway ----------
