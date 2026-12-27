@@ -21,7 +21,7 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 01_angkor_wat | 98 x 73 x 69 | 56 g | 4 h 50 m | 4 h 05 m |
 | 02_ruined_gateway | 73 x 35 x 85 | 32 g | 2 h 45 m | 2 h 25 m |
 | 03_tall_tower | 49 x 49 x 91 | 24 g | 2 h 25 m | 2 h |
-| 04_collapsed_tower | 49 x 49 x 52 | 18 g | 1 h 30 m | 1 h 10 m |
+| 04_collapsed_tower | 49 x 49 x 51 | 18 g | 1 h 30 m | 1 h 10 m |
 | 05_brick_wall | 90 x 14 x 62 | 18 g | 1 h 35 m | 1 h 20 m |
 | 06_brick_corner | 66 x 66 x 65 | 23 g | 2 h 15 m | 1 h 50 m |
 | 07_gallery_ruin | 95 x 24 x 87 | 25 g | 2 h 10 m | 1 h 50 m |

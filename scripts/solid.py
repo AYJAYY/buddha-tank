@@ -243,6 +243,25 @@ def whole(body, name=""):
     return parts[0]
 
 
+def sturdy(body, neck=.84, least=3.0, dz=.1):
+    """Snap off shards that a printer would leave floating or that would break off in use.
+
+    From the bed upwards, a separate patch of a layer goes if no printable part of it (neck wide) rests on
+    printable material below, or if it is smaller than `least` mm2. Everything standing on it goes too.
+    """
+    M, prev, gone = JoinType.Miter, None, []
+    for k in range(int(body.bounding_box()[5] / dz) + 1):
+        kept = CrossSection()
+        for p in body.slice((k + .5) * dz).decompose():
+            core = p.offset(-neck / 2, M).offset(neck / 2, M)
+            if core.area() < least or (prev is not None and (core ^ prev).area() < .3 * core.area()):
+                gone.append(Manifold.extrude(p.offset(.03, M), dz + .002).translate((0, 0, k * dz)))
+            else:
+                kept = kept + core
+        prev = kept
+    return body - Manifold.batch_boolean(gone, OpType.Add) if gone else body
+
+
 # ---------- Khmer details ----------
 def arch(half, sill, spring, steps=3, riser=1.6):
     """Corbelled arch: stone courses step inward, each with a sloped underside."""

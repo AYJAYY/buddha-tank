@@ -31,6 +31,7 @@ python -m pip install --target scripts\vendor manifold3d==4.0.0
 python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
 python scripts/verify.py 2 7            # several pieces, one after another
 python scripts/hang.py stl/X.stl        # layers that start in mid-air or step out too far
+python scripts/floating.py stl/X.stl proper      # islands printed on nothing, read from the real toolpath (proper or works)
 python scripts/where.py stl/X.stl 30 proper     # where the slicer adds support (threshold, preset)
 python scripts/section.py 3 out.png 5 20 40     # cross-sections of piece 3 at those heights
 python scripts/profile_time.py stl/X.stl        # print time by height and feature
@@ -56,6 +57,7 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 - `vent=False` (scatter, stupa, naga) means no slits: the user fills the piece by dunking it upside down.
 - `shy` steers slits away from sloping surfaces and also relaxes the outer clean-up limit (rock pieces and the brick corner).
 - Cut openings and tunnels **before** calling `hollow()`. Cutting afterwards leaves ragged partitions that need support.
+- Pieces that shape their own cavities skip `_prune()`. `verify.py` alone does not catch thin shards that slice as floating bits: use `sturdy()` on broken masonry and check with `floating.py`.
 - A large "clean-up touched N mm3 of outer wall" message means visible faces are probably being eaten away.
 
 **`field.py`** is the old V2 voxel sculpting engine. Only its flooding and gap measurements are still used, by `verify.py`.

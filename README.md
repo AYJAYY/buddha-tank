@@ -13,7 +13,7 @@ Cambodian-inspired temple ruins for a small aquarium: 13 designs in 20 STL files
 | 1 | [Angkor Wat](stl/01_angkor_wat.stl) | 98 x 73 x 69 | 4 h 50 m |
 | 2 | [Ruined gateway](stl/02_ruined_gateway.stl) | 73 x 35 x 85 | 2 h 45 m |
 | 3 | [Tall tower](stl/03_tall_tower.stl) | 49 x 49 x 91 | 2 h 25 m |
-| 4 | [Collapsed tower](stl/04_collapsed_tower.stl) | 49 x 49 x 52 | 1 h 30 m |
+| 4 | [Collapsed tower](stl/04_collapsed_tower.stl) | 49 x 49 x 51 | 1 h 30 m |
 | 5 | [Brick temple wall](stl/05_brick_wall.stl) | 90 x 14 x 62 | 1 h 35 m |
 | 6 | [Brick corner](stl/06_brick_corner.stl) | 66 x 66 x 65 | 2 h 15 m |
 | 7 | [Gallery ruin](stl/07_gallery_ruin.stl) | 95 x 24 x 87 | 2 h 10 m |

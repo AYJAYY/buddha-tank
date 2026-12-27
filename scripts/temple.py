@@ -245,10 +245,10 @@ def collapsed_tower():
     body, _c = ruin(body, none, -38, 25.5, 15, 60, rng, slope=62, spread=80, course=5.4, out=1.8)
     body, _c = ruin(body, none, 150, 24.5, 33, 60, rng, slope=58, spread=80, course=5.4, out=1.6)
     body, _c = ruin(body, none, 60, 25, 40, 60, rng, slope=60, spread=80, course=4, out=1.6)
-    for az, d, z, dep in ((225, 24.4, 21.8, 1.4), (45, 24.4, 16.4, 1.4)):
+    for az, d, z, dep in ((225, 24.4, 21.8, .6), (45, 24.4, 16.4, .6)):
         body, _c = chip(body, none, az, d, z, dep, side=9)
     body = cut(body, inner, slit((9, 10, .6), "y", 20, 1.8, 4.6))
-    return [("04_collapsed_tower", whole(body, "collapsed"), [("doorway", (0, -22, 7.6), 0)])]
+    return [("04_collapsed_tower", whole(sturdy(body), "collapsed"), [("doorway", (0, -22, 7.6), 0)])]
 
 
 # ---------- gallery ----------
