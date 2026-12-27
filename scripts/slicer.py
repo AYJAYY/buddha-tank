@@ -12,7 +12,8 @@ import uuid
 PRUSA = r"C:\Program Files\Prusa3D\PrusaSlicer"
 EXE = os.path.join(PRUSA, "prusa-slicer-console.exe")
 OWNER = os.path.join(os.environ["APPDATA"], "eufyMake Studio Profile")
-PRESETS = {"proper": "Normal - M5C 0.4mm - PETG - ProperSpeeds.ini", "works": "Normal - M5C 0.4mm - PETG - WORKS.ini"}
+PRESETS = {"proper": "Normal - M5C 0.4mm - PETG - ProperSpeeds.ini", "works": "Normal - M5C 0.4mm - PETG - WORKS.ini",
+           "buddha": "Normal - AJ - BUDDHATANK.ini"}
 TMP = os.path.join(tempfile.gettempdir(), "fishtank_slices")
 
 

@@ -1,8 +1,8 @@
 # Buddha Tank
 
-Cambodian-inspired temple ruins for a small aquarium: 13 designs in 20 STL files, made to print in PETG without supports.
+Cambodian-inspired temple ruins for a small aquarium: 14 designs in 21 STL files, made to print in PETG without supports.
 
-![All 13 designs](renders/catalogue_small.jpg)
+![All 14 designs](renders/catalogue_small.jpg)
 
 > **Status:** sliced and checked, but not yet test printed. Start with the stupa.
 
@@ -25,6 +25,7 @@ Cambodian-inspired temple ruins for a small aquarium: 13 designs in 20 STL files
 | 12 | [Lotus plinth](stl/12_lotus_plinth.stl), a base for your own statue | 112 x 92 x 24 | 2 h 30 m |
 | 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 47 x 44 x 81 | 1 h 10 m |
 | | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 51 x 44 x 55 | 1 h |
+| 14 | [Naga Buddha](stl/14_naga_buddha.stl), seated on the coiled serpent under its seven-headed hood | 68 x 54 x 100 | 4 h 10 m |
 
 *PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers.
 
@@ -49,7 +50,11 @@ See **[PRINTING.md](PRINTING.md)** for weights, print order and full instruction
 
 ## Example layouts
 
-Rendered from the STL files at true scale, so the spacing is realistic. The first five are a 14.5 inch cube tank.
+Rendered from the STL files at true scale, so the spacing is realistic. All but the last are a 14.5 inch cube tank.
+
+**Naga Buddha:** the Buddha on the lotus plinth as the centrepiece
+
+![Naga Buddha layout](renders/layout_naga_buddha.png)
 
 **Lost city:** every part in the set in one tank, with Angkor Wat on the lotus plinth
 

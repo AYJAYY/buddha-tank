@@ -14,7 +14,7 @@ import config as C
 from layouts import CUBE, LAYOUTS, TANKS
 
 NAMES = ["1  Angkor Wat", "2  Ruined gateway", "3  Tall tower", "4  Collapsed tower", "5  Brick temple wall", "6  Brick corner",
-         "7  Gallery ruin", "8  Scatter, 6 parts", "9  Cave temple", "10  Cliff shrine", "11  Stupa + naga", "12  Lotus plinth", "13  Zen rock towers"]
+         "7  Gallery ruin", "8  Scatter, 6 parts", "9  Cave temple", "10  Cliff shrine", "11  Stupa + naga", "12  Lotus plinth", "13  Zen rock towers", "14  Naga Buddha"]
 SCATTER = {"08a": (-17, 16, 8), "08b": (28, 16, 0), "08c": (-32, -10, 15), "08d": (4, -12, -12), "08e": (43, -9, 20), "08f": (50, 18, 0)}
 
 
@@ -67,7 +67,7 @@ def place(prefix, x, y, r, mat):
 
 def catalogue(mat, render=True):
     white = material("label", (.9, .9, .85), emit=1.2)
-    spots = [(n % 4 * 128, -(n // 4) * 188) for n in range(12)] + [(192, -564)]
+    spots = [(n % 4 * 128, -(n // 4) * 188) for n in range(12)] + [(128, -590), (256, -590)]          # the Buddha is tall, so the last row sits lower
     for n, (x, y) in enumerate(spots):
         if n == 7:
             for k, (dx, dy, r) in SCATTER.items():
@@ -90,15 +90,20 @@ def catalogue(mat, render=True):
         cu.materials.append(white)
         bpy.context.collection.objects.link(t)
     if not render:
+        for ob in [o for o in bpy.data.objects if o.type == "MESH" and len(o.data.polygons) > 600000]:
+            bpy.context.view_layer.objects.active = ob      # a lighter Buddha keeps the .blend under GitHub's limit
+            d = ob.modifiers.new("light", "DECIMATE")
+            d.ratio = .3
+            bpy.ops.object.modifier_apply(modifier=d.name)
         return
     slab("floor", -900, 1400, -1400, 900, -3, 0, material("floor", (.02, .023, .028)))
     s = bpy.context.scene
     s.cycles.samples = 110
     s.render.resolution_x, s.render.resolution_y = 3840, 4000
-    c = (192, -286, 20)
+    c = (192, -299, 20)
     area((-300, -520, 800), c, 4.0e7, 260, (1, .95, .88))
     area((850, 80, 600), c, 1.5e7, 400, (.75, .85, 1))
-    s.camera.data.type, s.camera.data.ortho_scale = "ORTHO", 548
+    s.camera.data.type, s.camera.data.ortho_scale = "ORTHO", 560
     K.shoot("catalogue", c, -90, 40, 1500)
 
 

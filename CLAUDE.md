@@ -25,13 +25,13 @@ python -m pip install --target scripts\vendor manifold3d==4.0.0
 
 ## Commands
 
-`python` below means the bundled Python. Pieces are numbered 1-13; 8, 11 and 13 produce several STLs.
+`python` below means the bundled Python. Pieces are numbered 1-14; 8, 11 and 13 produce several STLs.
 
 ```
 python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
 python scripts/verify.py 2 7            # several pieces, one after another
 python scripts/hang.py stl/X.stl        # layers that start in mid-air or step out too far
-python scripts/floating.py stl/X.stl proper      # islands printed on nothing, read from the real toolpath (proper or works)
+python scripts/floating.py stl/X.stl proper      # islands printed on nothing, read from the real toolpath (proper, works or buddha)
 python scripts/where.py stl/X.stl 30 proper     # where the slicer adds support (threshold, preset)
 python scripts/section.py 3 out.png 5 20 40     # cross-sections of piece 3 at those heights
 python scripts/profile_time.py stl/X.stl        # print time by height and feature
@@ -41,11 +41,11 @@ blender -b --python scripts/lineup.py -- catalogue     # or blend (aquarium_set.
 python scripts/layouts.py               # check that layout parts fit the tank and do not overlap
 ```
 
-There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9 and 10. Pieces are independent, so run separate processes in parallel (about four at a time). The full catalogue render takes around 10 minutes.
+There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9, 10 and 14. Pieces are independent, so run separate processes in parallel (about four at a time). The full catalogue render takes around 10 minutes.
 
 ## Architecture
 
-**Pipeline:** `temple.py`, `brick.py`, `rocks.py` (one function per design) → `solid.py` (shapes and hollowing) → `verify.py` (writes the STL and tests it) → `look.py` / `lineup.py` (renders from the STLs).
+**Pipeline:** `temple.py`, `brick.py`, `rocks.py`, `buddha.py` (one function per design) → `solid.py` (shapes and hollowing) → `verify.py` (writes the STL and tests it) → `look.py` / `lineup.py` (renders from the STLs).
 
 Each design function returns a list of `(name, solid, probes)`. The name's numeric prefix (`02_`, `08a_`) matters: `verify.py` uses it to choose test rules and `lineup.py` uses it to find files. Probes are `(label, point, axis)` openings to measure. A new design must be added to `verify.pieces()`, and to `NAMES`/`spots` in `lineup.py`.
 
@@ -61,11 +61,13 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 - Pieces that shape their own cavities skip `_prune()`. `verify.py` alone does not catch thin shards that slice as floating bits: use `sturdy()` on broken masonry, `stout()` for posts between drain slits, `relief(..., full=True)` for small raised carvings, and check with `floating.py`.
 - A large "clean-up touched N mm3 of outer wall" message means visible faces are probably being eaten away.
 
-**`field.py`** is the old V2 voxel sculpting engine. Only its flooding and gap measurements are still used, by `verify.py`.
+**`buddha.py`** (piece 14) is the exception to flat-faced solids: smooth shapes sculpted as distance fields (negative inside), meshed on a grid, then passed to `hollow()`. `face()` is a relief in mm on the plain head, and the user approved it from the front, so change it with care. `printable()` works from the top down, adding material under anything that steps out too fast. The head is meshed separately on a finer grid. `python scripts/buddha.py out.stl [head] [draft] [hollow]` writes a quick version without testing it. Fix overhangs in the outer shape first (test the solid version with `where.py`), then the inside.
+
+**`field.py`** is the old V2 voxel sculpting engine. `verify.py` uses its flooding and gap measurements, and `buddha.py` its mesher.
 
 ## Judging results
 
-`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces and zen towers are judged on support at 30° only.
+`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces, zen towers and the Buddha are judged on support at 30° only. `slicer.py` also knows the owner's `buddha` preset (BUDDHATANK), which `verify.py` does not run: check piece 14 with `floating.py` and `where.py` for it.
 
 One known FAIL was accepted, a narrow miss on the density margin: `08c_carved_block` (1.07, plus 0.06 g of support at 55°). `07_gallery_ruin` only just passes (1.10).
 

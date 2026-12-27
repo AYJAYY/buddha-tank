@@ -463,13 +463,14 @@ def _prune(body, out, wall, dz, N, g, lim=.116):
     return out - Manifold.batch_boolean(extra, OpType.Add) if extra else out
 
 
-def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, shy=0.):
+def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, shy=0., lim=None):
     """Hollow any solid from below so that it prints without support and holds no infill.
 
     Works down from the top in layers. A chamber starts as a thin ridge and may only widen as fast as a
     printable ceiling allows, always staying a wall away from the outside. Thick zones that a chamber cannot
     reach get a chamber of their own, with a partition that runs down to the bed. Every chamber gets an
     air slit at its highest point and a water slit at its foot, towards the back wherever possible.
+    lim is how far the outside may step out per layer before the clean-up trims it.
     """
     wall = WALL if wall is None else wall
     body = body.translate((0, 0, -body.bounding_box()[2]))
@@ -584,4 +585,4 @@ def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, sh
             slits.append(passage(i, 4, [*f, *((f + np.roll(f, 1, 0)) / 2)], 1.8, min(5.4, k * dz + .6), False, -.6))
     print(f"    {len(info)} chambers")
     cuts = add(slits)
-    return _prune(body, out - cuts, wall, dz, N, g, g + .02 if shy else .116)
+    return _prune(body, out - cuts, wall, dz, N, g, lim or (g + .02 if shy else .116))

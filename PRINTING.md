@@ -33,22 +33,24 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 12_lotus_plinth | 112 x 92 x 24 | 34 g | 2 h 30 m | 2 h 30 m |
 | 13a_zen_tower_tall | 47 x 44 x 81 | 14 g | 1 h 10 m | 1 h |
 | 13b_zen_tower_short | 51 x 44 x 55 | 13 g | 1 h | 55 m |
+| 14_naga_buddha | 68 x 54 x 100 | 44 g | 4 h 10 m | 3 h 30 m |
 
 Times are PrusaSlicer estimates; eufyMake Studio may differ.
 
 ## Print order
 1. **11a_stupa**: a 45 minute test of surface, strength and sinking.
 2. **13b_zen_tower_short**: the roundest undersides in the set. If its undersides droop, slow down or cool more before printing 13a.
-3. Everything else.
+3. Everything else. Leave **14_naga_buddha** until those two look good: its face is only about 15 mm wide, so print quality shows. Slow outer walls and small perimeters help here.
 
 ## Filling with water
 - **Scatter parts, stupa, naga:** open underneath with no drain holes. Hold them **upside down under water**, let the air out, then turn them over while still under water.
 - **Other hollow pieces:** clear any strings from the narrow slits with a toothpick, then lower slowly and tilt until the bubbles stop.
+- **Naga Buddha:** its slits are low on the serpent base and around the back. Tilt it backwards and forwards until the bubbles stop.
 - Calculated weight is 7-25% above water when filled, so they sink but are light. Bury the bottom 5-10 mm of the larger pieces in the substrate. The plinth and scatter parts can sit on top.
 
 ## Before it goes in with fish
 1. Remove strings and sand anything sharp, especially broken tips. Run a cotton ball over it: if it snags, a fin can too.
 2. Rinse in warm water without soap, then check that it sinks in a bucket.
-3. Put your Buddha on the plinth outside the tank first and leave it overnight. Its load strength has not been tested.
+3. Put your statue, or the Naga Buddha, on the plinth outside the tank first and leave it overnight. Its load strength has not been tested.
 4. Soak for several days, changing the water. Do not use it if the water smells, clouds or colours.
 5. No filament is guaranteed aquarium-safe. Ask the maker about additives and watch the fish after adding a piece.
