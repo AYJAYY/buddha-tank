@@ -23,8 +23,8 @@ Cambodian-inspired temple ruins for a small aquarium: 14 designs in 21 STL files
 | 11 | [Stupa](stl/11a_stupa.stl) | 31 x 31 x 52 | 45 m |
 | | [Naga guardian](stl/11b_naga_guardian.stl) | 35 x 23 x 64 | 55 m |
 | 12 | [Lotus plinth](stl/12_lotus_plinth.stl), a base for your own statue | 112 x 92 x 24 | 2 h 30 m |
-| 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 47 x 44 x 81 | 1 h 10 m |
-| | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 51 x 44 x 55 | 1 h |
+| 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 52 x 42 x 76 | 1 h 25 m |
+| | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 52 x 42 x 53 | 1 h 5 m |
 | 14 | [Naga Buddha](stl/14_naga_buddha.stl), seated on the coiled serpent under its seven-headed hood | 68 x 54 x 100 | 4 h 10 m |
 
 *PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers.

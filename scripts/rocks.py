@@ -2,72 +2,96 @@
 from solid import *
 
 
-def turned(z, r, wall=WALL, k_out=1.0, k_in=.85):
-    """Shell from a table of radii r[height, angle]. Returns the solid and its hollow.
+RIM = 1.19          # how far an underside may step out per mm of height: 40 degrees from flat
 
-    First the outside is limited so it never grows faster than a printable slope; then the hollow
-    is found from the top down so that every ceiling inside is printable as well.
-    """
+
+def shell(z, r, wall=WALL, k_in=.85, most=1.6):
+    """Hollow for a table of radii r[height, angle], found from the top down so every ceiling inside is printable."""
     n, dz = r.shape[1], np.diff(z)
-    for k in range(len(dz)):
-        r[k + 1] = np.minimum(r[k + 1], r[k] + dz[k] / k_out)
-    for _ in range(30):                                     # round off around the stone
-        r = (np.roll(r, 1, 1) + 2 * r + np.roll(r, -1, 1)) / 4
-    for _ in range(12):                                     # soften creases; averaging keeps the slope limit
-        r[1:-1] = (r[:-2] + 2 * r[1:-1] + r[2:]) / 4
     a = 2 * np.pi * np.arange(n) / n
     c = np.stack([np.cos(a), np.sin(a)], 1)
     lean = np.gradient(r, z, axis=0)
-    inner = r - wall * np.minimum(np.sqrt(1 + lean ** 2), 2.4)
+    inner = r - wall * np.minimum(np.sqrt(1 + lean ** 2), most)
+    inner[z > z[-1] - 1.0] = 0                              # a flat top would otherwise leave a paper-thin roof
     for k in range(len(dz) - 1, -1, -1):
         inner[k] = np.minimum(inner[k], inner[k + 1] + dz[k] / k_in)
     top = int(np.nonzero(inner.min(1) > .15)[0][-1])
-    body = stack([(z[k], c * r[k][:, None]) for k in range(len(z))])
     levels = [(-1, c * inner[0][:, None])] + [(z[k], c * inner[k][:, None]) for k in range(1, top + 1)]
     tip = float(inner[top].max())
     levels.append((z[top] + tip * k_in, c * .02))
-    return body, stack(levels), z[top] + tip * k_in
+    return stack(levels), z[top] + tip * k_in
 
 
-def pebble_stack(stones, seed):
-    """Balanced river stones. stones = (width, depth, height, offset x, offset y, tilt), bottom to top."""
-    rng, n = np.random.default_rng(seed), 180
-    a = 2 * np.pi * np.arange(n) / n
-    total = sum(s[2] for s in stones)
-    z = np.append(np.arange(0, total - .2, .3), total)
+def pebble(v, a, w, d, up, low, ox, oy, tilt, way, yaw, egg):
+    """One whole river stone: its radius from the tower's axis at heights v (from its waist) and angles a.
+
+    Rounded all the way round; where the underside would get too flat to print it carries on as a 40 degree cone.
+    """
     rho = np.arange(0, 40, .1)
-    r, zb = np.zeros((len(z), n)), 0.
-    for i, (w, d, h, ox, oy, tilt) in enumerate(stones):
-        yaw, p1, p2, way = rng.uniform(0, 6.28, 4)
-        yaw = yaw if i else 0
-        x, y = rho[:, None] * np.cos(a) - ox, rho[:, None] * np.sin(a) - oy
-        t = np.arctan2(y, x)
-        q = np.hypot((x * np.cos(yaw) + y * np.sin(yaw)) / (w / 2), (-x * np.sin(yaw) + y * np.cos(yaw)) / (d / 2))
-        q /= 1 + .05 * np.cos(2 * t + p1) + .035 * np.cos(3 * t + p2)
-        lift = math.tan(math.radians(tilt)) * (x * math.cos(way) + y * math.sin(way))
-        waist = zb + h * (.54 if i else .36)
-        low, up = waist - zb + (1.2 if i else 9), zb + h - waist + (1.0 if i < len(stones) - 1 else 0)
-        for k, zz in enumerate(z):
-            v = zz - waist - lift
-            inside = q ** 2.3 + np.abs(v / np.where(v < 0, low, up)) ** 2 - 1
-            hit = (inside[:-1] < 0) & (inside[1:] >= 0)
-            j = np.where(hit.any(0), len(rho) - 2 - np.argmax(hit[::-1], 0), 0)
-            f0, f1 = inside[j, np.arange(n)], inside[j + 1, np.arange(n)]
-            r[k] = np.maximum(r[k], np.where(hit.any(0), rho[j] + .1 * f0 / (f0 - f1), 0))
-        zb += h
-    r[-1] = np.minimum(r[-1], .8)
-    r = np.maximum(r, .5)
-    return turned(z, r)
+    x, y = rho[:, None] * np.cos(a) - ox, rho[:, None] * np.sin(a) - oy
+    t = np.arctan2(y, x) - yaw
+    q = np.hypot((x * np.cos(yaw) + y * np.sin(yaw)) / (w / 2), (-x * np.sin(yaw) + y * np.cos(yaw)) / (d / 2))
+    q /= 1 + egg * np.cos(t) + .035 * np.cos(2 * t + 5 * yaw) + .03 * np.cos(3 * t + way)
+    lift = math.tan(math.radians(tilt)) * (x * math.cos(way) + y * math.sin(way))
+    r = np.zeros((len(v), len(a)))
+    for k, vv in enumerate(v):
+        u = vv - lift
+        inside = q ** 2.5 + np.abs(u / np.where(u < 0, low, up)) ** 2.1 - 1
+        hit = (inside[:-1] < 0) & (inside[1:] >= 0)
+        j = np.where(hit.any(0), len(rho) - 2 - np.argmax(hit[::-1], 0), 0)
+        f0, f1 = inside[j, np.arange(len(a))], inside[j + 1, np.arange(len(a))]
+        r[k] = np.where(hit.any(0), rho[j] + .1 * f0 / np.where(hit.any(0), f0 - f1, 1), 0)
+    for k in range(len(v) - 1, 0, -1):
+        r[k - 1] = np.maximum(r[k - 1], r[k] - (v[k] - v[k - 1]) * RIM)
+    return r
+
+
+def pebble_stack(stones, touch=.66):
+    """Balanced river stones, bottom to top: (width, depth, above waist, below waist, offset x, y, tilt, tilt direction, turn, egg).
+
+    Every stone is complete and rests on the one below over `touch` of its width, so a sharp crease runs all round
+    each joint. Nothing is smoothed across the joints: that is what once made the stones melt together.
+    """
+    a = 2 * np.pi * np.arange(200) / 200
+    v = np.concatenate([np.arange(-30, 4, .15), np.arange(4, 14, .04)])     # finer where the tops flatten out
+    made, waist = [], 0.
+    for i, (w, d, up, low, ox, oy, tilt, way, yaw, egg) in enumerate(stones):
+        r = pebble(v, a, w, d, up, low, ox, oy, tilt, math.radians(way), math.radians(yaw), egg)
+        mid, wide = r.mean(1), r.mean(1).max()
+        k0 = int(np.argmax(mid))
+        foot = v[np.nonzero(mid[:k0] <= (touch if i else .8) * wide)[0][-1]]
+        seat = 0.
+        if i:
+            m0 = made[-1][1].mean(1)
+            k1 = int(np.argmax(m0))
+            seat = made[-1][0] + v[k1 + np.nonzero(m0[k1:] >= touch * wide)[0][-1]]
+        waist = seat - foot
+        made.append((waist, r))
+    total = waist + stones[-1][2]
+    z = np.append(np.arange(0, total - .6, .15), total - np.array([.6, .45, .3, .2, .12, .06, .02]))
+    r = np.zeros((len(z), len(a)))
+    for at, one in made:
+        r = np.maximum(r, np.stack([np.interp(z - at, v, one[:, j], right=0) for j in range(len(a))], 1))
+    # the outside is a true union of the stones, which keeps the creases exact; the table is only for the hollow
+    c = np.stack([np.cos(a), np.sin(a)], 1)
+    solids = []
+    for at, one in made:
+        use = np.nonzero(one.min(1) > .25)[0]
+        use = use[(v[use] + at > -.2) & (v[use] >= v[int(np.argmax(one.mean(1)))] - 14)]
+        rows = [(at + v[k], c * one[k][:, None]) for k in use]
+        solids.append(stack(rows).simplify(.01))
+    return (add(*solids) ^ box(-60, 60, -60, 60, 0, 200), *shell(z, np.maximum(r, .3)))
 
 
 def zen_towers():
-    """Balanced river stones. Undersides reach 45 degrees: clean on the owner's 30 degree support setting."""
+    """Balanced river stones. Undersides reach 40 degrees: clean on the owner's 30 degree support setting."""
     out = []
-    for name, stones, seed in (
-            ("13a_zen_tower_tall", [(50, 42, 20, 0, 0, 0), (38, 33, 13.5, 1, 0, 4), (25, 23, 9.5, -.5, .5, -3), (37, 32, 13, .5, 0, 3),
-                                    (27, 24, 9.5, 1, 0, -5), (20, 18, 8, 0, .5, 4), (15.5, 14, 7.5, 0, 0, 0)], 4),
-            ("13b_zen_tower_short", [(52, 43, 15.5, 0, 0, 0), (42, 36, 17, 1, 0, 5), (31, 27, 13, -1, 0, -6), (19, 17, 9.5, 0, 0, 0)], 9)):
-        body, cavity, tip = pebble_stack(stones, seed)
+    for name, stones in (
+            ("13a_zen_tower_tall", [(50, 43, 9.5, 10, 0, 0, 0, 0, 0, .04), (41, 36, 8, 7.5, 1.2, -.5, 4, 200, 25, .05), (33, 29, 7, 6.5, -1.5, .5, 5, 20, -30, .05),
+                                    (37, 31, 7, 6.5, 1.0, 0, 5, 170, 10, .05), (26, 23, 6, 5.5, -.8, .4, 6, 330, 50, .05), (18, 15.5, 5, 4.6, .6, 0, 0, 0, -15, .04)]),
+            ("13b_zen_tower_short", [(50, 43, 9, 9, 0, 0, 0, 0, 0, .05), (41, 36, 8.5, 7.8, -1.5, 0, 5, 10, -25, .05), (32, 28, 7.2, 6.6, 1.4, -.4, 6, 190, 35, .05),
+                                     (20, 17.5, 5.5, 5, -.6, 0, 0, 0, 0, .05)])):
+        body, cavity, tip = pebble_stack(stones)
         w = max(s[0] for s in stones)
         vents = [slit((0, 0, tip - 4.4), "y", 20, 1.4, 3.6), slit((0, 0, -1), "y", w, 1.8, 5.5)]
         out.append((name, whole(cut(body, cavity, vents), name), []))
