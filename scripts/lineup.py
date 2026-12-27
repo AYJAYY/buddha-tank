@@ -14,7 +14,7 @@ import config as C
 from layouts import CUBE, LAYOUTS, TANKS
 
 NAMES = ["1  Angkor Wat", "2  Ruined gateway", "3  Tall tower", "4  Collapsed tower", "5  Brick temple wall", "6  Brick corner",
-         "7  Gallery ruin", "8  Scatter, 6 parts", "9  Cave temple", "10  Cliff shrine", "11  Stupa + naga", "12  Lotus plinth", "13  Zen rock towers", "14  Naga Buddha"]
+         "7  Gallery ruin", "8  Scatter, 6 parts", "9  Cave temple", "10  Cliff shrine", "11  Stupa + naga", "12  Lotus plinth", "13  Zen rock towers", "14  Naga Buddha", "15  Open tower"]
 SCATTER = {"08a": (-17, 16, 8), "08b": (28, 16, 0), "08c": (-32, -10, 15), "08d": (4, -12, -12), "08e": (43, -9, 20), "08f": (50, 18, 0)}
 
 
@@ -67,7 +67,7 @@ def place(prefix, x, y, r, mat):
 
 def catalogue(mat, render=True):
     white = material("label", (.9, .9, .85), emit=1.2)
-    spots = [(n % 4 * 128, -(n // 4) * 188) for n in range(12)] + [(128, -590), (256, -590)]          # the Buddha is tall, so the last row sits lower
+    spots = [(n % 4 * 128, -(n // 4) * 188) for n in range(12)] + [(26, -590), (192, -590), (346, -590)]          # these are tall, so the last row sits lower
     for n, (x, y) in enumerate(spots):
         if n == 7:
             for k, (dx, dy, r) in SCATTER.items():

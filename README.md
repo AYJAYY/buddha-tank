@@ -1,8 +1,8 @@
 # Buddha Tank
 
-Cambodian-inspired temple ruins for a small aquarium: 14 designs in 21 STL files, made to print in PETG without supports.
+Cambodian-inspired temple ruins for a small aquarium: 15 designs in 22 STL files, made to print in PETG without supports.
 
-![All 14 designs](renders/catalogue_small.jpg)
+![All 15 designs](renders/catalogue_small.jpg)
 
 > **Status:** sliced and checked, but not yet test printed. Start with the stupa.
 
@@ -26,6 +26,7 @@ Cambodian-inspired temple ruins for a small aquarium: 14 designs in 21 STL files
 | 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 52 x 42 x 95 | 1 h 47 m |
 | | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 52 x 42 x 64 | 1 h 22 m |
 | 14 | [Naga Buddha](stl/14_naga_buddha.stl), seated on the coiled serpent under its seven-headed hood | 68 x 54 x 100 | 4 h 10 m |
+| 15 | [Open tower](stl/15_open_tower.stl), with 38 mm doorways on all four sides for larger fish | 65 x 65 x 127 | 4 h 5 m |
 
 *PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers.
 

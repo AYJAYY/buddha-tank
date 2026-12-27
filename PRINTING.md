@@ -34,6 +34,7 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 13a_zen_tower_tall | 52 x 42 x 95 | 21 g | 1 h 47 m | 1 h 34 m |
 | 13b_zen_tower_short | 52 x 42 x 64 | 16 g | 1 h 22 m | 1 h 12 m |
 | 14_naga_buddha | 68 x 54 x 100 | 44 g | 4 h 10 m | 3 h 30 m |
+| 15_open_tower | 65 x 65 x 127 | 46 g | 4 h 05 m | 3 h 30 m |
 
 Times are PrusaSlicer estimates; eufyMake Studio may differ.
 

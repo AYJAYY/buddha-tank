@@ -6,6 +6,7 @@ TIERS = [(18.2, 10.5, 1.2), (15.0, 9.5, 1.1), (11.6, 9.0, .9), (8.2, 8.0, .8)]
 BODY, SKIRT, EAVE = 21.0, 23.4, 42.6
 JOINTS = [11.0, 16.4, 21.8, 27.2, 32.6]
 FACE, SPRING, PEAK = -22.6, 9.0, 53.0     # doors
+PORCH, POCKET = 16.2, 7.6                 # half width of a door surround, and how deep the hollow behind it reaches
 
 
 def porch(half, sill, spring, face, peak, tongues=4):
@@ -25,7 +26,7 @@ def porch_hollow(half, sill, spring, face, peak, opening, depth=None):
             side.append((x, spring + 1 + (peak - spring - 1) * t))
     x, z = side[-1]
     side = [(side[0][0], -1)] + side + [(0, z + x * 2.3)]
-    space = along_y([(-x, z) for x, z in reversed(side[:-1])] + side, face + WALL, face + 7.6)
+    space = along_y([(-x, z) for x, z in reversed(side[:-1])] + side, face + WALL, face + POCKET)
     if depth is None:
         ring, _ = arch(opening + WALL, -2, spring)
         return space, along_y(ring, face - 1, face + 5.5) - box(-opening, opening, face - 2, face + 7, -3, sill)
@@ -47,8 +48,8 @@ def tower_body(tiers=True):
     """Redented Khmer tower: skirt, coursed walls, cornice and shrinking roof tiers."""
     P = redented(BODY)
     lv = [(0, redented(SKIRT)), (SK - .5, redented(SKIRT)), (SK, off(redented(SKIRT), -.5)), (SK, off(P, 1.2)), (SK + 1.6, off(P, 1.2)),
-          (SK + 2.1, off(P, .7)), (SK + 2.1, P)] + course_levels(P, SK + 2.2, 36.8, JOINTS, .5)[1:]
-    lv += [(36.8 + 2 * SC, off(P, 2)), (EAVE - .4, off(P, 2)), (EAVE, off(P, 1.6))]
+          (SK + 2.1, off(P, .7)), (SK + 2.1, P)] + course_levels(P, SK + 2.2, EAVE - 5.8, JOINTS, .5)[1:]
+    lv += [(EAVE - 5.8 + 2 * SC, off(P, 2)), (EAVE - .4, off(P, 2)), (EAVE, off(P, 1.6))]
     z = EAVE
     for R, h, f in TIERS if tiers else ():
         Q, top = redented(R), z + h
@@ -105,7 +106,7 @@ def tower(open_doors, lost_leaves=(), lost_gables=(), half=12.6):
     body, top = tower_body()
     bud = stack([(top - .5, ribbed(5.1)), (top + .6, ribbed(5.1)), (top + 2.6, ribbed(5.9)), (top + 4.4, ribbed(5.7)), (top + 7.2, ribbed(4.2)),
                  (top + 9.8, ribbed(2.0)), (top + 11, ribbed(1.1))])
-    spec = (16.2, SK, SPRING, FACE, PEAK)
+    spec = (PORCH, SK, SPRING, FACE, PEAK)
     body = add(body, bud, roof_ornaments(lost_leaves, lost_gables), *[turn(porch(*spec), 90 * k) for k in range(4)])
     cavity = tower_cavity()
     spaces, rims, late = [], [], []
@@ -134,6 +135,24 @@ def tall_tower():
     body = cut(body, cavity, slit((0, 1, top - 4.6), "y", 14, 1.6, 4.0))
     return [("03_tall_tower", whole(body, "tower"), [("front door", (0, -22, 7.6), 0), ("side door", (22, 0, 7.6), 1)])]
 
+
+def open_tower():
+    """A larger tower standing on its corners: a 39 mm doorway on all four sides and one more roof tier."""
+    small = {k: globals()[k] for k in ("TIERS", "BODY", "SKIRT", "EAVE", "JOINTS", "FACE", "SPRING", "PEAK", "PORCH", "POCKET")}
+    globals().update(TIERS=[(25.2, 11.5, 1.2), (21.2, 11.0, 1.2), (17.0, 11.0, 1.1), (12.6, 11.5, 1.0), (8.2, 8.0, .8)], BODY=29.0, SKIRT=31.4, EAVE=63.0,
+                     JOINTS=[11.0 + 5.4 * i for i in range(8)], FACE=-30.6, SPRING=18.0, PEAK=76.0, PORCH=23.4, POCKET=9.4)
+    try:
+        rng = np.random.default_rng(9)
+        body, cavity, top = tower((0, 1, 2, 3), {(0, 1), (1, 2), (2, 0), (3, 1), (4, 3)}, {(1, 2), (2, 0)}, half=19.5)
+        body, cavity = ruin(body, cavity, 42, 35.0, 46, 92, rng, slope=75)                    # one upper corner collapsed
+        body, cavity = ruin(body, cavity, 222, 34.4, 56, 79, rng, slope=68, spread=60)        # cornice snapped opposite
+        for az, dist, z, depth, side in ((-45, 33.7, 27.2, 2.6, 8), (135, 33.7, 38.0, 2.6, 9), (-46, 35.9, 58.6, 3.4, 30)):
+            body, cavity = chip(body, cavity, az, dist, z, depth, side=side)
+        body = cut(body, cavity, slit((0, 1, top - 4.6), "y", 14, 1.6, 4.0))
+    finally:
+        globals().update(small)
+    return [("15_open_tower", whole(body, "open tower"), [("front door", (0, -30, 7.6), 0), ("right door", (30, 0, 7.6), 1),
+                                                          ("back door", (0, 30, 7.6), 0), ("left door", (-30, 0, 7.6), 1)])]
 
 # ---------- Angkor Wat ----------
 def small_tower(cx, cy, z0, R, H, n):
@@ -236,7 +255,7 @@ def gateway():
 def collapsed_tower():
     rng = np.random.default_rng(21)
     body, _ = tower_body(tiers=False)
-    spec = (16.2, SK, SPRING, FACE, PEAK)
+    spec = (PORCH, SK, SPRING, FACE, PEAK)
     body = add(body, *[turn(porch(*spec), 90 * k) for k in range(4)])
     body = cut(body, along_y(arch(12.6, SK, SPRING)[0], -40, -8))
     for k in (1, 2, 3):

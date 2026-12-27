@@ -25,7 +25,7 @@ python -m pip install --target scripts\vendor manifold3d==4.0.0
 
 ## Commands
 
-`python` below means the bundled Python. Pieces are numbered 1-14; 8, 11 and 13 produce several STLs.
+`python` below means the bundled Python. Pieces are numbered 1-15; 8, 11 and 13 produce several STLs.
 
 ```
 python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
@@ -60,6 +60,8 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 - Cut openings and tunnels **before** calling `hollow()`. Cutting afterwards leaves ragged partitions that need support.
 - Pieces that shape their own cavities skip `_prune()`. `verify.py` alone does not catch thin shards that slice as floating bits: use `sturdy()` on broken masonry, `stout()` for posts between drain slits, `relief(..., full=True)` for small raised carvings, and check with `floating.py`.
 - A large "clean-up touched N mm3 of outer wall" message means visible faces are probably being eaten away.
+
+**Towers:** 3, 4 and 15 share `tower_body()` and the proportions at the top of `temple.py`. `open_tower()` swaps in larger ones while it builds. Its door height, eave and first roof tier have to line up, so re-check support after changing any of them.
 
 **`buddha.py`** (piece 14) is the exception to flat-faced solids: smooth shapes sculpted as distance fields (negative inside), meshed on a grid, then passed to `hollow()`. `face()` is a relief in mm on the plain head, and the user approved it from the front, so change it with care. `printable()` works from the top down, adding material under anything that steps out too fast. The head is meshed separately on a finer grid. `python scripts/buddha.py out.stl [head] [draft] [hollow]` writes a quick version without testing it. Fix overhangs in the outer shape first (test the solid version with `where.py`), then the inside.
 

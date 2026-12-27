@@ -23,7 +23,7 @@ def pieces():
     import temple
     table = {"3": temple.tall_tower, "5": brick.brick_wall}
     for mod, names in (("temple", {"1": "angkor_wat", "2": "gateway", "4": "collapsed_tower", "7": "gallery_ruin", "11": "stupa_and_naga",
-                                   "12": "lotus_plinth"}), ("brick", {"6": "brick_corner"}),
+                                   "12": "lotus_plinth", "15": "open_tower"}), ("brick", {"6": "brick_corner"}),
                        ("rocks", {"8": "scatter", "9": "cave_temple", "10": "cliff_shrine", "13": "zen_towers"}), ("buddha", {"14": "naga_buddha"})):
         try:
             m = __import__(mod)
