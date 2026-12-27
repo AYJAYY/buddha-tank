@@ -31,8 +31,8 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 11a_stupa | 31 x 31 x 52 | 8 g | 45 m | 40 m |
 | 11b_naga_guardian | 35 x 23 x 64 | 10 g | 55 m | 45 m |
 | 12_lotus_plinth | 112 x 92 x 24 | 34 g | 2 h 30 m | 2 h 30 m |
-| 13a_zen_tower_tall | 52 x 42 x 76 | 18 g | 1 h 25 m | 1 h 10 m |
-| 13b_zen_tower_short | 52 x 42 x 53 | 14 g | 1 h 5 m | 1 h |
+| 13a_zen_tower_tall | 52 x 42 x 95 | 21 g | 1 h 47 m | 1 h 34 m |
+| 13b_zen_tower_short | 52 x 42 x 64 | 16 g | 1 h 22 m | 1 h 12 m |
 | 14_naga_buddha | 68 x 54 x 100 | 44 g | 4 h 10 m | 3 h 30 m |
 
 Times are PrusaSlicer estimates; eufyMake Studio may differ.

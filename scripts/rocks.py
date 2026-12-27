@@ -2,24 +2,67 @@
 from solid import *
 
 
-RIM = 1.19          # how far an underside may step out per mm of height: 40 degrees from flat
+RIM = 1.17          # how far an underside may step out per mm of height: 40 degrees from flat
 
 
-def shell(z, r, wall=WALL, k_in=.85, most=1.6):
-    """Hollow for a table of radii r[height, angle], found from the top down so every ceiling inside is printable."""
+def shell(z, r, wall=WALL, k_in=.85, most=1.6, neck=1.26, small=14.5):
+    """Hollow for a table of radii r[height, angle], found from the top down so every ceiling inside is printable.
+
+    With narrow joints a single 40 degree ceiling from the waist to the neck would leave a thick shoulder, which prints
+    as sealed infill and floats. So a thin tube runs down through all the joints, and round it each stone has a ring
+    chamber whose ceiling comes down both ways, to the outer wall and to the tube. Slots in the tube let water and air by.
+    """
     n, dz = r.shape[1], np.diff(z)
     a = 2 * np.pi * np.arange(n) / n
     c = np.stack([np.cos(a), np.sin(a)], 1)
     lean = np.gradient(r, z, axis=0)
-    inner = r - wall * np.minimum(np.sqrt(1 + lean ** 2), most)
-    inner[z > z[-1] - 1.0] = 0                              # a flat top would otherwise leave a paper-thin roof
-    for k in range(len(dz) - 1, -1, -1):
-        inner[k] = np.minimum(inner[k], inner[k + 1] + dz[k] / k_in)
+    thick = wall + (neck - wall) * np.clip((8.5 - r) / 1.5, 0, 1)      # a third line round the narrow joints
+    full = r - thick * np.minimum(np.sqrt(1 + lean ** 2), most)
+    full[z > z[-1] - 1.0] = 0                               # a flat top would otherwise leave a paper-thin roof
+
+    def down(t):
+        for k in range(len(t) - 2, -1, -1):
+            t[k] = np.minimum(t[k], t[k + 1] + dz[k] / k_in)
+        return t
+
+    inner = down(full.copy())
+    core, mid, low, rings = inner.copy(), r.mean(1), 0, []
+    for joint in [k for k in range(3, len(z) - 3) if mid[k] < mid[k - 1] and mid[k] <= mid[k + 1] and mid[k] < mid[k - 3]]:
+        s = slice(low, joint + 1)
+        zz, up = z[s], z[s] - z[low]
+        tube = inner[joint][None] if not low else np.maximum(inner[joint][None], inner[low][None] - up[:, None] / k_in)
+        core[s] = np.minimum(inner[s], tube)
+        waist = low + int(np.argmax(mid[s]))
+        if mid[waist] < small:                              # too little in it to be worth a chamber
+            core[s] = inner[s]
+            low = joint
+            continue
+        best = None
+        for peak in np.arange(inner[joint].max() + 2, mid[waist] - 2, .5):      # the ridge that opens the most room
+            top = min(np.interp(-peak, -r[waist:joint + 1, i], z[waist:joint + 1]) for i in range(0, n, 5)) - .85
+            under = zz <= top
+            reach = (top - zz[under])[:, None] / k_in
+            outer = down(np.minimum(full[s][under], peak + reach))
+            inside = np.maximum(core[s][under] + wall, peak - reach)
+            room = np.clip(outer ** 2 - inside ** 2, 0, None).sum()
+            if best is None or room > best[0]:
+                best = room, peak, top, zz[under], outer, inside
+        _, peak, top, zu, outer, inside = best
+        fits = (outer - inside).min(1) > .5
+        k0 = int(np.argmax(fits))
+        k1 = len(fits) - int(np.argmax(fits[::-1]))
+        ring = stack([(zu[k], c * outer[k][:, None]) for k in range(k0, k1)] + [(top, c * (peak + .00005))])
+        ring = ring - stack([(zu[k0] - .01, c * inside[k0][:, None])] + [(zu[k], c * inside[k][:, None]) for k in range(k0 + 1, k1)] + [(top, c * peak), (top + .01, c * peak)])
+        near = float(inner[joint].min()) - 1
+        slot = hull(*[(x, y, h) for x in (near, peak) for y, h in ((-.9, zu[k0]), (.9, zu[k0]), (.9, top - 1.7), (0, top - .1), (-.9, top - 1.7))])
+        room = stack([(zz[k], c * np.maximum(full[s][k], .3)[:, None]) for k in range(int(np.searchsorted(zz, zu[k0])), len(zz))])
+        rings += [ring] + [slot.rotate((0, 0, 30 + 120 * i)) ^ room for i in range(3)]      # never into the outer wall
+        low = joint
     top = int(np.nonzero(inner.min(1) > .15)[0][-1])
-    levels = [(-1, c * inner[0][:, None])] + [(z[k], c * inner[k][:, None]) for k in range(1, top + 1)]
+    levels = [(-1, c * core[0][:, None])] + [(z[k], c * core[k][:, None]) for k in range(1, top + 1)]
     tip = float(inner[top].max())
-    levels.append((z[top] + tip * k_in, c * .02))
-    return stack(levels), z[top] + tip * k_in
+    levels.append((z[top] + tip * k_in, c * .005))
+    return add(stack(levels), rings), z[top] + tip * k_in
 
 
 def pebble(v, a, w, d, up, low, ox, oy, tilt, way, yaw, egg):
@@ -36,7 +79,7 @@ def pebble(v, a, w, d, up, low, ox, oy, tilt, way, yaw, egg):
     r = np.zeros((len(v), len(a)))
     for k, vv in enumerate(v):
         u = vv - lift
-        inside = q ** 2.5 + np.abs(u / np.where(u < 0, low, up)) ** 2.1 - 1
+        inside = q ** 2.1 + np.abs(u / np.where(u < 0, low, up)) ** 2.1 - 1
         hit = (inside[:-1] < 0) & (inside[1:] >= 0)
         j = np.where(hit.any(0), len(rho) - 2 - np.argmax(hit[::-1], 0), 0)
         f0, f1 = inside[j, np.arange(len(a))], inside[j + 1, np.arange(len(a))]
@@ -46,11 +89,11 @@ def pebble(v, a, w, d, up, low, ox, oy, tilt, way, yaw, egg):
     return r
 
 
-def pebble_stack(stones, touch=.66):
+def pebble_stack(stones, touch=.4, least=4.0):
     """Balanced river stones, bottom to top: (width, depth, above waist, below waist, offset x, y, tilt, tilt direction, turn, egg).
 
-    Every stone is complete and rests on the one below over `touch` of its width, so a sharp crease runs all round
-    each joint. Nothing is smoothed across the joints: that is what once made the stones melt together.
+    Every stone is complete and rests on the one below over only `touch` of its width (`least` mm radius at the
+    smallest), just enough to hold it up, so a deep open gap runs all round each joint. Nothing is smoothed across the joints: that is what once made the stones melt together.
     """
     a = 2 * np.pi * np.arange(200) / 200
     v = np.concatenate([np.arange(-30, 4, .15), np.arange(4, 14, .04)])     # finer where the tops flatten out
@@ -59,12 +102,13 @@ def pebble_stack(stones, touch=.66):
         r = pebble(v, a, w, d, up, low, ox, oy, tilt, math.radians(way), math.radians(yaw), egg)
         mid, wide = r.mean(1), r.mean(1).max()
         k0 = int(np.argmax(mid))
-        foot = v[np.nonzero(mid[:k0] <= (touch if i else .8) * wide)[0][-1]]
+        rest = max(touch * wide, least) if i else .8 * wide
+        foot = v[np.nonzero(mid[:k0] <= rest)[0][-1]]
         seat = 0.
         if i:
             m0 = made[-1][1].mean(1)
             k1 = int(np.argmax(m0))
-            seat = made[-1][0] + v[k1 + np.nonzero(m0[k1:] >= touch * wide)[0][-1]]
+            seat = made[-1][0] + v[k1 + np.nonzero(m0[k1:] >= rest)[0][-1]]
         waist = seat - foot
         made.append((waist, r))
     total = waist + stones[-1][2]
@@ -77,9 +121,9 @@ def pebble_stack(stones, touch=.66):
     solids = []
     for at, one in made:
         use = np.nonzero(one.min(1) > .25)[0]
-        use = use[(v[use] + at > -.2) & (v[use] >= v[int(np.argmax(one.mean(1)))] - 14)]
+        use = use[(v[use] + at > -.2) & (v[use] >= v[int(np.argmax(one.mean(1)))] - 24)]
         rows = [(at + v[k], c * one[k][:, None]) for k in use]
-        solids.append(stack(rows).simplify(.01))
+        solids.append(stack(rows).simplify(.005))
     return (add(*solids) ^ box(-60, 60, -60, 60, 0, 200), *shell(z, np.maximum(r, .3)))
 
 
@@ -87,10 +131,10 @@ def zen_towers():
     """Balanced river stones. Undersides reach 40 degrees: clean on the owner's 30 degree support setting."""
     out = []
     for name, stones in (
-            ("13a_zen_tower_tall", [(50, 43, 9.5, 10, 0, 0, 0, 0, 0, .04), (41, 36, 8, 7.5, 1.2, -.5, 4, 200, 25, .05), (33, 29, 7, 6.5, -1.5, .5, 5, 20, -30, .05),
-                                    (37, 31, 7, 6.5, 1.0, 0, 5, 170, 10, .05), (26, 23, 6, 5.5, -.8, .4, 6, 330, 50, .05), (18, 15.5, 5, 4.6, .6, 0, 0, 0, -15, .04)]),
-            ("13b_zen_tower_short", [(50, 43, 9, 9, 0, 0, 0, 0, 0, .05), (41, 36, 8.5, 7.8, -1.5, 0, 5, 10, -25, .05), (32, 28, 7.2, 6.6, 1.4, -.4, 6, 190, 35, .05),
-                                     (20, 17.5, 5.5, 5, -.6, 0, 0, 0, 0, .05)])):
+            ("13a_zen_tower_tall", [(50, 43, 9, 9, 0, 0, 0, 0, 0, .04), (37, 32, 8, 13, 1.2, -.5, 4, 200, 25, .05), (28, 25, 7, 10, -1.2, .5, 5, 20, -30, .05),
+                                    (31, 27, 7, 11, .8, 0, 5, 170, 10, .05), (21, 18.5, 5.5, 7.5, -.6, .4, 5, 330, 50, .05), (14, 12.5, 4.4, 5, .4, 0, 0, 0, -15, .04)]),
+            ("13b_zen_tower_short", [(50, 43, 9, 9, 0, 0, 0, 0, 0, .05), (36, 31, 8, 12.5, -1.4, 0, 5, 10, -25, .05), (27, 24, 7, 9.5, 1.2, -.4, 5, 190, 35, .05),
+                                     (17, 15, 5, 6, -.5, 0, 0, 0, 0, .05)])):
         body, cavity, tip = pebble_stack(stones)
         w = max(s[0] for s in stones)
         vents = [slit((0, 0, tip - 4.4), "y", 20, 1.4, 3.6), slit((0, 0, -1), "y", w, 1.8, 5.5)]
