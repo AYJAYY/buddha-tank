@@ -1,5 +1,5 @@
 """Catalogue sheet and example tank layouts, rendered from the finished STLs.
-blender --background --python scripts/lineup.py -- catalogue|temple|ruins|rocks|blend"""
+blender --background --python scripts/lineup.py -- catalogue|blend|(a name in layouts.py)"""
 import glob
 import math
 import os
@@ -11,6 +11,7 @@ from mathutils import Vector
 
 import common as K
 import config as C
+from layouts import CUBE, LAYOUTS, TANKS
 
 NAMES = ["1  Angkor Wat", "2  Ruined gateway", "3  Tall tower", "4  Collapsed tower", "5  Brick temple wall", "6  Brick corner",
          "7  Gallery ruin", "8  Scatter, 6 parts", "9  Cave temple", "10  Cliff shrine", "11  Stupa + naga", "12  Lotus plinth", "13  Zen rock towers"]
@@ -101,48 +102,34 @@ def catalogue(mat, render=True):
     K.shoot("catalogue", c, -90, 40, 1500)
 
 
-LAYOUTS = {   # prefix, x, y, rotation; the tank interior is 355 x 355, substrate top is z = 0
-    "temple": [("01", -78, 85, 8), ("12", 55, -10, 0), ("11b", -18, -55, 0), ("11a", 138, 40, 0), ("03", 118, 118, -15), ("13b", -110, -55, 0),
-               ("08a", -60, -110, 25), ("08e", 110, -100, 40), ("08c", 30, -115, -20)],
-    "ruins": [("02", -100, 80, 20), ("04", 112, 92, -14), ("05", 8, 125, 0), ("12", 0, -5, 0), ("07", 118, -35, 70), ("13a", -112, -40, 0),
-              ("08a", -75, -100, -30), ("08d", 40, -112, 15), ("08f", -15, -120, 0)],
-    "rocks": [("09", -95, 88, 10), ("10", 95, 95, -10), ("12", 0, -20, 0), ("06", -140, -60, 40), ("11b", 90, -25, 0),
-              ("13a", 122, -70, 0), ("13b", 82, -95, 0), ("08e", -40, -118, 0), ("08b", 30, -120, 0)],
-}
-
-
 def tank(name, mat):
-    sub = material("substrate", (.012, .012, .014), .95)
-    stand = material("placeholder", (.10, .13, .16), .7)
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=300, y_subdivisions=300, size=355)
+    W, D, H = TANKS.get(name, CUBE)
+    w, d = W / 2, D / 2
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=int(W * .85), y_subdivisions=int(D * .85), size=1)
     g = bpy.context.object
+    g.scale = (W, D, 1)
+    bpy.ops.object.transform_apply(scale=True)
     for scale, k in ((9, 6), (3, 2.6)):
         t = bpy.data.textures.new("g", "VORONOI" if scale == 3 else "CLOUDS")
         t.noise_scale = scale if scale == 3 else 45
-        d = g.modifiers.new("d", "DISPLACE")
-        d.texture, d.strength, d.mid_level, d.texture_coords = t, k, .5, "LOCAL"
-    g.data.materials.append(sub)
-    slab("back", -178, 178, 177, 181, -20, 330, material("black", (.004, .004, .005), .6))
-    for p, x, y, r in LAYOUTS[name]:
+        m = g.modifiers.new("d", "DISPLACE")
+        m.texture, m.strength, m.mid_level, m.texture_coords = t, k, .5, "LOCAL"
+    g.data.materials.append(material("substrate", (.012, .012, .014), .95))
+    slab("back", -w, w, d, d + 4, -20, H, material("black", (.004, .004, .005), .6))
+    for p, x, y, r, *z in LAYOUTS[name]:
         ob = place(p, x, y, r, mat)
-        ob.location.z += 0 if p == "12" else -1 if p.startswith("08") else -5
-        if p == "12":                                       # plain stand-in, about the size of the owner's Buddha bust
-            for loc, sc in (((x, y, 42), (36, 24, 20)), ((x, y - 2, 86), (23, 23, 31)), ((x, y, 116), (13, 13, 13)), ((x, y, 131), (8, 8, 9))):
-                bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, location=loc)
-                bpy.context.object.scale = sc
-                bpy.ops.object.shade_smooth()
-                bpy.context.object.data.materials.append(stand)
+        ob.location.z += z[0] if z else 0 if p == "12" else -1 if p.startswith("08") else -5
     glass = material("edge", (.10, .16, .18), .3)
-    for x in (-178, 178):
-        slab("edge", x - 1, x + 1, -179, -177, -12, 330, glass)
-        slab("edge", x - 1, x + 1, -178, 178, 328, 330, glass)
-    slab("edge", -178, 178, -179, -177, 328, 330, glass)
-    area((0, -60, 420), (0, -40, 0), 2.6e6, 160, (.92, .97, 1))
-    area((-250, -600, 330), (0, 0, 60), 1.6e6, 200, (1, .95, .9))
+    for x in (-w, w):
+        slab("edge", x - 1, x + 1, -d - 1, -d + 1, -12, H, glass)
+    for x in ((-W / 4, W / 4) if W > 500 else (0,)):
+        area((x + 40, -40, 420), (x, 0, 0), 3.6e6, 130, (.92, .97, 1))
+        area((x - 260, -520, 330), (x, 0, 40), 4.2e6, 120, (1, .93, .84))
     s = bpy.context.scene
-    s.render.resolution_x, s.render.resolution_y = 1300, 1200
+    s.cycles.samples = 96
+    s.render.resolution_x, s.render.resolution_y = (2400, 900) if W > 500 else (1920, 1200)
     s.camera.data.lens = 50
-    K.shoot("layout_" + name, (0, 10, 105), -90, 13, 760)
+    K.shoot("layout_" + name, (0, 0, 60 if W > 500 else 42), -90, 20, W * (1.42 if W > 500 else 1.02) + D * .85)
 
 
 if __name__ == "__main__":

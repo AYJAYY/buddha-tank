@@ -49,11 +49,21 @@ See **[PRINTING.md](PRINTING.md)** for weights, print order and full instruction
 
 ## Example layouts
 
-Shown in a 14.5 inch cube tank. The blue shape stands in for a statue.
+Rendered from the STL files at true scale, so the spacing is realistic. The first five are a 14.5 inch cube tank.
 
-| Temple | Ruins | Rocks |
-|---|---|---|
-| ![Temple layout](renders/layout_temple.png) | ![Ruins layout](renders/layout_ruins.png) | ![Rocks layout](renders/layout_rocks.png) |
+**Lost city:** every part in the set in one tank, with Angkor Wat on the lotus plinth
+
+![Lost city layout](renders/layout_lost_city.png)
+
+| Angkor avenue | Sunken canyon |
+|---|---|
+| ![Angkor avenue layout](renders/layout_angkor_avenue.png) | ![Sunken canyon layout](renders/layout_sunken_canyon.png) |
+| **Ruined quarter** | **Zen shrine** |
+| ![Ruined quarter layout](renders/layout_ruined_quarter.png) | ![Zen shrine layout](renders/layout_zen_shrine.png) |
+
+**Long tank:** every part in a 20 gallon long (30 x 12 x 12 inches)
+
+![Long tank layout](renders/layout_long_tank.png)
 
 ## What's in the repo
 

@@ -37,7 +37,8 @@ python scripts/section.py 3 out.png 5 20 40     # cross-sections of piece 3 at t
 python scripts/profile_time.py stl/X.stl        # print time by height and feature
 
 blender -b --python scripts/look.py -- 02_ruined_gateway front back    # views: front back close low under
-blender -b --python scripts/lineup.py -- catalogue     # or temple, ruins, rocks (tank layouts), blend (aquarium_set.blend)
+blender -b --python scripts/lineup.py -- catalogue     # or blend (aquarium_set.blend), or a tank layout named in layouts.py
+python scripts/layouts.py               # check that layout parts fit the tank and do not overlap
 ```
 
 There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9 and 10. Pieces are independent, so run separate processes in parallel (about four at a time). The full catalogue render takes around 10 minutes.
