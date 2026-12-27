@@ -191,7 +191,7 @@ def angkor_wat():
         return b - (halfspace(az, slope, (x, y, z))[0] ^ box(x - r, x + r, y - r, y + r, z - 8, 100))
     for a in ((44, -25.4, 19, -30, 40, 6.5), (-34.7, 16.7, 29.5, 140, 35, 5.4), (23.6, 8.4, 43, 40, 45, 6.6), (-22, -25.4, 19.4, -80, 35, 4.8), (44, 12, 19.2, 10, 40, 4.6)):
         body = snap(body, *a)
-    return [("01_angkor_wat", whole(hollow(whole(body, "angkor"), rise=1.35), "angkor"), [])]
+    return [("01_angkor_wat", whole(sturdy(hollow(whole(body, "angkor"), rise=1.35), neck=.5, least=1.0, z0=13), "angkor"), [])]
 
 
 # ---------- gateway ----------
@@ -272,7 +272,7 @@ def gallery_ruin():
              (-6.8, T + 9.5), (-7.6, T + 6.2), (-7.6, T - 1 + 2.2 * SC), (-5.4, T - 1)]
     block_ = along_x(upper, -44.2, 24)
     ribs = [along_x([(-7.0, T + 3.4), (7.0, T + 3.4), (8.1, T + 5.6), (7.4, T + 9.8), (5.1, T + 13.6), (.8, T + 16.8), (-.8, T + 16.8), (-5.1, T + 13.6), (-7.4, T + 9.8), (-8.1, T + 5.6)], x - .8, x + .8) for x in range(-42, 24, 5)]
-    flowers = [turn(relief([(sx * x + 1.9 * a, T - 4.6 + 1.9 * b) for a, b in (ribbed(1, 8, .2) if sx > 0 else ribbed(1, 8, .2)[::1])], -5.4, .8), 0 if sx > 0 else 180)
+    flowers = [turn(relief([(sx * x + 1.9 * a, T - 4.6 + 1.9 * b) for a, b in (ribbed(1, 8, .2) if sx > 0 else ribbed(1, 8, .2)[::1])], -5.4, .8, full=True), 0 if sx > 0 else 180)
                for sx in (1, -1) for x in (-39.3 * sx, 0)]
     centres = (-19.65, 19.65)
     gaps = [along_y(arch(half, F, spring)[0], -20, 20).translate((c, 0, 0)) for c in centres]
@@ -289,7 +289,8 @@ def gallery_ruin():
         h = h ^ box(4, 30, -30, 30, spring + 1, 200)
         body = body - h
     body = body - (halfspace(35, 48, (39.3, 0, 43))[0] ^ box(30, 60, -20, 20, 30, 100)) - (halfspace(200, 55, (-41, 0, T + 12))[0] ^ box(-60, -30, -20, 20, T, 200))
-    return [("07_gallery_ruin", whole(hollow(whole(body, "gallery"), pocket=1.7, rise=1.35), "gallery"), [("standing arch", (centres[0], 0, 22), 0)])]
+    body = whole(body, "gallery")
+    return [("07_gallery_ruin", whole(stout(hollow(body, pocket=1.7, rise=1.35), body), "gallery"), [("standing arch", (centres[0], 0, 22), 0)])]
 
 
 # ---------- stupa and naga ----------
@@ -321,7 +322,7 @@ def stupa_and_naga():
         rot = [(x + s * (a * c - b * sn), zt + s * (a * sn + b * c)) for a, b in cob]
         eye = lambda q: [(x + s * ((q + .75 * u) * c - (-4.2 + .75 * v) * sn), zt + s * ((q + .75 * u) * sn + (-4.2 + .75 * v) * c)) for u, v in ngon(1, 8)]
         f = 1.5 + .35 * (i // 2)
-        heads += [relief(rot, -3.4, f), relief(eye(-1.4), -3.4 - f, .6), relief(eye(1.4), -3.4 - f, .6), along_y(rot, -3.6, 3.2)]
+        heads += [relief(rot, -3.4, f), relief(eye(-1.4), -3.4 - f, .6, full=True).hull(), relief(eye(1.4), -3.4 - f, .6, full=True).hull(), along_y(rot, -3.6, 3.2)]
     belly = [relief([(-w, z), (w, z), (w * 1.04, z + 1.5), (-w * 1.04, z + 1.5)], -5.2 if z < 18 else -3.4, .7) for z, w in ((23, 4.6), (26.6, 5.2), (30.2, 5.8), (33.8, 6.4), (37.4, 7))]
     petals = [turn(relief([(x - 1.9, 3), (x + 1.9, 3), (x + 1.9, 4), (x + .35, 6.6), (x - .35, 6.6), (x - 1.9, 4)], -d, .8), 90 * k) for k, n, d in ((0, 5, 10.5), (1, 4, 13), (2, 5, 10.5), (3, 4, 13))
               for x in [(i - (n - 1) / 2) * 4.8 for i in range(n)]]

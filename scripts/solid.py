@@ -243,14 +243,15 @@ def whole(body, name=""):
     return parts[0]
 
 
-def sturdy(body, neck=.84, least=3.0, dz=.1):
+def sturdy(body, neck=.84, least=3.0, dz=.1, z0=0.):
     """Snap off shards that a printer would leave floating or that would break off in use.
 
     From the bed upwards, a separate patch of a layer goes if no printable part of it (neck wide) rests on
     printable material below, or if it is smaller than `least` mm2. Everything standing on it goes too.
+    Nothing below z0 is touched.
     """
     M, prev, gone = JoinType.Miter, None, []
-    for k in range(int(body.bounding_box()[5] / dz) + 1):
+    for k in range(int(z0 / dz), int(body.bounding_box()[5] / dz) + 1):
         kept = CrossSection()
         for p in body.slice((k + .5) * dz).decompose():
             core = p.offset(-neck / 2, M).offset(neck / 2, M)
@@ -260,6 +261,34 @@ def sturdy(body, neck=.84, least=3.0, dz=.1):
                 kept = kept + core
         prev = kept
     return body - Manifold.batch_boolean(gone, OpType.Add) if gone else body
+
+
+def stout(m, body, top=8., dz=.25):
+    """Thicken the little posts left between two drain slits, which are too thin to print from the bed up.
+
+    A thickened post runs straight up from the bed until it has merged into the wall above the slits.
+    """
+    M, posts, done = JoinType.Miter, [], []                 # a post is [outline, top]
+    for k in range(int(top / dz)):
+        z = (k + .5) * dz + LIFT
+        now = m.slice(z)
+        done += [q for q in posts if (q[0] ^ now).area() >= .98 * q[0].area()]
+        posts = [q for q in posts if (q[0] ^ now).area() < .98 * q[0].area()]
+        for p in now.decompose():
+            if p.area() < 1.3:
+                for grow in (.22, .32, .42):                # until two printed lines fit side by side
+                    q = p.offset(grow, M)
+                    if q.offset(-.4, M).area() > .005:
+                        break
+                if not any((q - o[0]).area() < .01 for o in posts):
+                    posts.append([q, 0])
+        for q in posts:
+            q[1] = (k + 1) * dz + LIFT
+    done += posts
+    print(f"    {len(done)} posts thickened")
+    for q, h in done:
+        m = m + (Manifold.extrude(q, h) ^ body)
+    return m
 
 
 # ---------- Khmer details ----------
@@ -359,11 +388,15 @@ def room(body, cx, cy, hx, hy, top=100., wall=None):
     return hip(cx, cy, hx, hy, lo), lo + t * SC
 
 
-def relief(pts, face, depth, sunk=False):
-    """Carving on a face looking toward -y, sheared so its lower edges (or a sunk panel's head) are printable."""
+def relief(pts, face, depth, sunk=False, full=False):
+    """Carving on a face looking toward -y, sheared so its lower edges (or a sunk panel's head) are printable.
+
+    The shear also tips the top edge up and away from the wall, which slices as a loose strip on small
+    carvings. full=True fills in behind it, so the top is flat.
+    """
     m = along_y(pts, -depth if not sunk else -1, .3 if not sunk else depth)
-    k = SC
-    return m.transform(np.array([[1, 0, 0, 0], [0, 1, 0, face], [0, -k, 1, -k * depth if not sunk else 0]], float))
+    lean = lambda k: m.transform(np.array([[1, 0, 0, 0], [0, 1, 0, face], [0, -k, 1, -k * depth if not sunk else 0]], float))
+    return add([lean(SC * j / 8) for j in range(9)]) if full else lean(SC)
 
 
 from manifold3d import JoinType  # noqa: E402

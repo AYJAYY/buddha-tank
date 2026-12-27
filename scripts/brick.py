@@ -124,7 +124,7 @@ def brick_corner():
     A, B = parts
     cx, sill, spring = 31, 17, 18.5
     ring = [(cx + x, zz) for x, zz in arch(14.9, sill - 1, spring)[0]]
-    A = add(A, relief(ring, -H, .9), relief(ring, -H, .9).mirror((0, 1, 0)),
+    A = add(A, relief(ring, -H, .9, full=True), relief(ring, -H, .9, full=True).mirror((0, 1, 0)),
             corbel(box(cx - 16.5, cx + 16.5, -H - 1.4, 0, sill - 6, sill), sill - 6, -H + .6))
     A = A - along_y([(cx + x, zz) for x, zz in arch(12.5, sill, spring)[0]], -20, 20)
     none = box(200, 201, 200, 201, 0, 1)
@@ -133,4 +133,4 @@ def brick_corner():
     for az, x, r, d, sd in ((90, 22, 3, 2.2, 9), (90, 40, 1, 2.2, 8), (-90, 30, 2, 2.2, 9)):
         B = chip(B.translate((-x, 0, 0)), none, az, H, z + r * ROW + .02, d, side=sd)[0].translate((x, 0, 0))
     body = whole(add(A, B.mirror((0, 1, 0)).rotate((0, 0, -90))), "corner")
-    return [("06_brick_corner", whole(hollow(body, rise=1.35, shy=.01), "corner"), [("window", (cx, 0, 17.8), 0)])]
+    return [("06_brick_corner", whole(stout(hollow(body, rise=1.35, shy=.01), body), "corner"), [("window", (cx, 0, 17.8), 0)])]

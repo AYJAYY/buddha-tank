@@ -57,7 +57,7 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 - `vent=False` (scatter, stupa, naga) means no slits: the user fills the piece by dunking it upside down.
 - `shy` steers slits away from sloping surfaces and also relaxes the outer clean-up limit (rock pieces and the brick corner).
 - Cut openings and tunnels **before** calling `hollow()`. Cutting afterwards leaves ragged partitions that need support.
-- Pieces that shape their own cavities skip `_prune()`. `verify.py` alone does not catch thin shards that slice as floating bits: use `sturdy()` on broken masonry and check with `floating.py`.
+- Pieces that shape their own cavities skip `_prune()`. `verify.py` alone does not catch thin shards that slice as floating bits: use `sturdy()` on broken masonry, `stout()` for posts between drain slits, `relief(..., full=True)` for small raised carvings, and check with `floating.py`.
 - A large "clean-up touched N mm3 of outer wall" message means visible faces are probably being eaten away.
 
 **`field.py`** is the old V2 voxel sculpting engine. Only its flooding and gap measurements are still used, by `verify.py`.
@@ -66,7 +66,7 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 
 `verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces and zen towers are judged on support at 30° only.
 
-Two known FAILs were accepted, both narrow misses on the density margin: `07_gallery_ruin` (about 1.10) and `08c_carved_block` (1.07, plus 0.06 g of support at 55°).
+One known FAIL was accepted, a narrow miss on the density margin: `08c_carved_block` (1.07, plus 0.06 g of support at 55°). `07_gallery_ruin` only just passes (1.10).
 
 **Always look at front and back renders as well.** Passing pieces have still had torn backs, gaps and eaten faces that no test caught.
 

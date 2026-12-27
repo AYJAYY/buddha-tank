@@ -140,7 +140,7 @@ def cave_temple():
     body = add(body, door, neck) ^ box(-100, 100, -100, 100, 0, 100)
     pts = arch(12.6, 6, 9)[0]
     body = whole(body - along_y(pts, -60, face + 9) - along_y(arch(12.6, -1, 9)[0], face + 8, face + 34), "cave")      # open floor inside
-    m = hollow(body, tol=.02, rise=1.35, shy=6)
+    m = stout(hollow(body, tol=.02, rise=1.35, shy=6), body)
     return [("09_cave_temple", whole(m, "cave"), [("doorway", (0, face + 1, 7.6), 0)])]
 
 
