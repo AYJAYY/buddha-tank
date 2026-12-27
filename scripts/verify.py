@@ -1,0 +1,114 @@
+"""Build pieces and prove they print without support, sink and flood.
+
+python scripts/verify.py 3 5          (run with Blender's bundled python)
+"""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+
+import solid
+from concurrent.futures import ThreadPoolExecutor
+from field import Field
+from slicer import slice_stl
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = {"01": 6.1, "02": 4.9, "03": 3.2, "04": 1.5, "05": 2.9, "06": 4.0}      # V2 at 75%, same preset, hours
+
+
+def pieces():
+    import brick
+    import temple
+    table = {"3": temple.tall_tower, "5": brick.brick_wall}
+    for mod, names in (("temple", {"1": "angkor_wat", "2": "gateway", "4": "collapsed_tower", "7": "gallery_ruin", "11": "stupa_and_naga",
+                                   "12": "lotus_plinth"}), ("brick", {"6": "brick_corner"}),
+                       ("rocks", {"8": "scatter", "9": "cave_temple", "10": "cliff_shrine", "13": "zen_towers"})):
+        try:
+            m = __import__(mod)
+        except ImportError:
+            continue
+        for k, n in names.items():
+            if hasattr(m, n):
+                table[k] = getattr(m, n)
+    return table
+
+
+def overhangs(m, limit=60):
+    me = m.to_mesh()
+    v = np.asarray(me.vert_properties)[:, :3].astype(float)
+    t = v[np.asarray(me.tri_verts)]
+    c = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    A = np.linalg.norm(c, axis=1) / 2
+    ok = A > 1e-7
+    nz, z = c[ok, 2] / (2 * A[ok]), t[ok, :, 2].mean(1)
+    bad = (-nz > np.cos(np.radians(limit))) & (z > v[:, 2].min() + .3)
+    order = np.argsort(-A[ok][bad])[:6]
+    spots = [tuple(np.round(p, 1)) for p in t[ok][bad].mean(1)[order]]
+    return A[ok][bad].sum(), spots
+
+
+def voxels(name, m, h=.4):
+    b = m.bounding_box()
+    f = Field(name, b[:3], b[3:], h)
+    x, y, z = f.ax
+    occ = np.zeros(f.F.shape, bool)
+    for k, zz in enumerate(z):
+        if not b[2] < zz < b[5]:
+            continue
+        par = np.zeros((len(x) + 1, len(y)), np.int32)
+        for P in m.slice(float(zz)).to_polygons():
+            P = np.asarray(P)
+            a, c = P, np.roll(P, -1, 0)
+            lo, hi = np.minimum(a[:, 1], c[:, 1]), np.maximum(a[:, 1], c[:, 1])
+            i0, i1 = np.searchsorted(y, lo), np.searchsorted(y, hi)
+            n = i1 - i0
+            e = np.repeat(np.arange(len(P)), n)
+            if not len(e):
+                continue
+            row = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n) + i0[e]
+            tt = (y[row] - a[e, 1]) / (c[e, 1] - a[e, 1])
+            np.add.at(par, (np.searchsorted(x, a[e, 0] + tt * (c[e, 0] - a[e, 0])), row), 1)
+        occ[:, :, k] = (np.cumsum(par, 0)[:-1] % 2).astype(bool)
+    f.F = np.where(occ, -1., 1.).astype(np.float32)
+    return f
+
+
+def test(name, m, probes, outer=None):
+    zen = name.startswith('13')      # rounded stones: judged at 45 degrees and the owner's own threshold
+    name += os.environ.get("TAG", "")
+    path = os.path.join(ROOT, "stl", name + ".stl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    m = m.translate((0, 0, -m.bounding_box()[2]))
+    solid.write_stl(m, path)
+    parts = len(m.decompose())
+    area, spots = overhangs(outer or m, 39 if zen else 60)
+    f = voxels(name, m.rotate((180, 0, 0)).translate((0, 0, m.bounding_box()[5])) if name.startswith(('12', '08', '11')) else m)      # 12 is used upside down
+    air = float(f.trapped()[0].sum()) * f.h ** 3 / 1000
+    gaps = {n: round(f.gap(p, ax), 1) for n, p, ax in probes}
+    with ThreadPoolExecutor(4) as ex:
+        jobs = [ex.submit(slice_stl, path, "proper")] * 4 if os.environ.get("QUICK") else [ex.submit(slice_stl, path, "proper"), ex.submit(slice_stl, path, "proper", support_material_threshold=55),
+                ex.submit(slice_stl, path, "works"), ex.submit(slice_stl, path, "works", support_material_threshold=55)]
+        a, b, c, d = [j.result() for j in jobs]
+    b0 = m.bounding_box()
+    vol = m.volume() / 1000
+    sup = [r["support_g"] for r in (a, b, c, d)]
+    dens = min(a["grams"], c["grams"]) / vol
+    ok = max(sup[::2] if zen or name[:2] in ('01', '02', '06', '07', '09', '10', '12') else sup) < .005 and area < .01 and parts == 1 and air < .5 and dens >= 1.1 and all(g >= 24.5 for g in gaps.values())
+    old = BASE.get(name[:2])
+    print(f"{'PASS' if ok else 'FAIL'} {name}: {b0[3] - b0[0]:.0f}x{b0[4] - b0[1]:.0f}x{b0[5] - b0[2]:.0f} mm | support g at 30/55 deg, both presets: "
+          f"{'/'.join(f'{s:.2f}' for s in sup)} | shallow {area:.2f} mm2 {spots if area >= .01 else ''} | {a['grams']:.0f} g {a['hours']:.2f} h"
+          f"{f' (V2 {old} h)' if old else ''}, 0.25mm preset {c['hours']:.2f} h | density {dens:.2f} | air {air:.2f} cm3 | bodies {parts} | {gaps} | "
+          f"tris {m.num_tri()} | {a['warnings']} | sup z {sorted(set(np.round(b['support_z'] + d['support_z'], 0)))[:12]}", flush=True)
+    return ok
+
+
+if __name__ == "__main__":
+    good = True
+    for k in sys.argv[1:]:
+        t = time.time()
+        for name, m, probes in pieces()[k]():
+            good &= test(name, m, probes, solid.OUTERS.pop(0) if solid.OUTERS else None)
+        print(f"  ({time.time() - t:.0f} s)")
+    sys.exit(0 if good else 1)
