@@ -1,6 +1,6 @@
 # Printing the Angkor aquarium set (V3)
 
-Checked by slicing with copies of your two M5C PETG presets in PrusaSlicer. **Nothing has been physically printed yet**, so start with one small piece.
+Checked by slicing with copies of your two M5C PETG presets in PrusaSlicer. **Only the stupa and naga guardian have been printed so far**, at an earlier, smaller size. The naga's details were unreadable, so it is now 65% bigger, and the stupa 25% bigger. The new sizes have not been printed yet, so start with one small piece.
 
 ## Settings
 | Setting | Value |
@@ -28,26 +28,31 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 08a-08f scatter, 6 parts | up to 58 long | 25 g total | 2 h 30 m total | 2 h 10 m total |
 | 09_cave_temple | 103 x 67 x 60 | 55 g | 5 h 10 m | 4 h 15 m |
 | 10_cliff_shrine | 85 x 62 x 74 | 41 g | 3 h 35 m | 3 h 05 m |
-| 11a_stupa | 31 x 31 x 52 | 8 g | 45 m | 40 m |
-| 11b_naga_guardian | 35 x 23 x 64 | 10 g | 55 m | 45 m |
+| 11a_stupa | 39 x 39 x 65 | 14 g | 1 h 25 m | 1 h 10 m |
+| 11b_naga_guardian | 58 x 37 x 106 | 31 g | 2 h 45 m | 2 h 15 m |
 | 12_lotus_plinth | 112 x 92 x 24 | 34 g | 2 h 30 m | 2 h 30 m |
 | 13a_zen_tower_tall | 52 x 42 x 95 | 21 g | 1 h 47 m | 1 h 34 m |
 | 13b_zen_tower_short | 52 x 42 x 64 | 16 g | 1 h 22 m | 1 h 12 m |
 | 14_naga_buddha | 68 x 54 x 100 | 44 g | 4 h 10 m | 3 h 30 m |
 | 15_open_tower | 65 x 65 x 127 | 46 g | 4 h 05 m | 3 h 30 m |
+| 16_bayon_tower | 92 x 92 x 180 | 107 g | 9 h 50 m | 7 h 55 m |
 
 Times are PrusaSlicer estimates; eufyMake Studio may differ.
 
 ## Print order
-1. **11a_stupa**: a 45 minute test of surface, strength and sinking.
+1. **11a_stupa**: a test, under an hour and a half, of surface, strength and sinking.
 2. **13b_zen_tower_short**: the roundest undersides in the set. If its undersides droop, slow down or cool more before printing 13a.
 3. Everything else. Leave **14_naga_buddha** until those two look good: its face is only about 15 mm wide, so print quality shows. Slow outer walls and small perimeters help here.
 
 ## Filling with water
-- **Scatter parts, stupa, naga:** open underneath with no drain holes. Hold them **upside down under water**, let the air out, then turn them over while still under water.
+- **Scatter parts, stupa, naga:** open underneath. The naga also has four small slits in the back of its hood. Hold them **upside down under water**, let the air out, then turn them over while still under water.
 - **Other hollow pieces:** clear any strings from the narrow slits with a toothpick, then lower slowly and tilt until the bubbles stop.
 - **Naga Buddha:** its slits are low on the serpent base and around the back. Tilt it backwards and forwards until the bubbles stop.
+- **Bayon tower:** one large chamber, open underneath, with an air slot at the back of the crown and slots in the foot. Keep them clear of epoxy.
 - Calculated weight is 7-25% above water when filled, so they sink but are light. Bury the bottom 5-10 mm of the larger pieces in the substrate. The plinth and scatter parts can sit on top.
+
+## Painting the Bayon tower
+See [renders/PAINTING.md](renders/PAINTING.md) for colours, order, sealing and the checks to make before it goes in the tank.
 
 ## Before it goes in with fish
 1. Remove strings and sand anything sharp, especially broken tips. Run a cotton ball over it: if it snags, a fin can too.

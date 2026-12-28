@@ -25,7 +25,7 @@ python -m pip install --target scripts\vendor manifold3d==4.0.0
 
 ## Commands
 
-`python` below means the bundled Python. Pieces are numbered 1-15; 8, 11 and 13 produce several STLs.
+`python` below means the bundled Python. Pieces are numbered 1-16; 8, 11 and 13 produce several STLs.
 
 ```
 python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
@@ -65,14 +65,16 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 
 **`buddha.py`** (piece 14) is the exception to flat-faced solids: smooth shapes sculpted as distance fields (negative inside), meshed on a grid, then passed to `hollow()`. `face()` is a relief in mm on the plain head, and the user approved it from the front, so change it with care. `printable()` works from the top down, adding material under anything that steps out too fast. The head is meshed separately on a finer grid. `python scripts/buddha.py out.stl [head] [draft] [hollow]` writes a quick version without testing it. Fix overhangs in the outer shape first (test the solid version with `where.py`), then the inside.
 
+**`bayon.py`** (piece 16) is sculpted the same way, reusing `buddha.py`'s shapes and approved face, but computes one quarter and mirrors it. It is a centrepiece to be painted, so colour areas meet at steps or grooves (`AREAS`). `hollow()` shreds it into thousands of cells, so it has its own `chamber()`: one smooth cavity, with slots wide enough to survive an epoxy coat. `paint.py` renders the painted mock-up.
+
 **`field.py`** is the old V2 voxel sculpting engine. `verify.py` uses its flooding and gap measurements, and `buddha.py` its mesher.
 
 ## Judging results
 
-`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces, zen towers and the Buddha are judged on support at 30° only. `slicer.py` also knows the owner's `buddha` preset (BUDDHATANK), which `verify.py` does not run: check piece 14 with `floating.py` and `where.py` for it.
+`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces, zen towers, the Buddha and the Bayon tower are judged on support at 30° only. `slicer.py` also knows the owner's `buddha` preset (BUDDHATANK), which `verify.py` does not run: check piece 14 with `floating.py` and `where.py` for it.
 
-One known FAIL was accepted, a narrow miss on the density margin: `08c_carved_block` (1.07, plus 0.06 g of support at 55°). `07_gallery_ruin` only just passes (1.10).
+Two known FAILs were accepted: `08c_carved_block` (density 1.07, plus 0.06 g of support at 55°) and `11b_naga_guardian` (0.06 g at 55°, none at 30°). `07_gallery_ruin` only just passes (1.10).
 
 **Always look at front and back renders as well.** Passing pieces have still had torn backs, gaps and eaten faces that no test caught.
 
-The lotus plinth (12) is modelled and printed upside down, and flipped for the catalogue and layouts. Nothing has been physically printed yet; keep `README.md` and `PRINTING.md` in step with any change to sizes, times or instructions.
+The lotus plinth (12) is modelled and printed upside down, and flipped for the catalogue and layouts. Only the stupa and naga have been physically printed, before they were enlarged (`STUPA`, `NAGA` in `temple.py`), because the naga's details were unreadable. The slits in the naga's hood are placed for its current scale. Keep small details bold. Also keep `README.md` and `PRINTING.md` in step with any change to sizes, times or instructions.

@@ -1,10 +1,10 @@
 # Buddha Tank
 
-Cambodian-inspired temple ruins for a small aquarium: 15 designs in 22 STL files, made to print in PETG without supports.
+Cambodian-inspired temple ruins for a small aquarium: 16 designs in 23 STL files, made to print in PETG without supports.
 
-![All 15 designs](renders/catalogue_small.jpg)
+![All 16 designs](renders/catalogue_small.jpg)
 
-> **Status:** sliced and checked, but not yet test printed. Start with the stupa.
+> **Status:** sliced and checked. Only the stupa and naga guardian have been printed so far, at an earlier, smaller size; both were then enlarged so their details read better. Start with the stupa.
 
 ## The set
 
@@ -20,13 +20,14 @@ Cambodian-inspired temple ruins for a small aquarium: 15 designs in 22 STL files
 | 8 | Scatter, 6 parts (`stl/08a` to `08f`) | up to 58 long | 2 h 30 m total |
 | 9 | [Cave temple](stl/09_cave_temple.stl) | 103 x 67 x 60 | 5 h 10 m |
 | 10 | [Cliff shrine](stl/10_cliff_shrine.stl) | 85 x 62 x 74 | 3 h 35 m |
-| 11 | [Stupa](stl/11a_stupa.stl) | 31 x 31 x 52 | 45 m |
-| | [Naga guardian](stl/11b_naga_guardian.stl) | 35 x 23 x 64 | 55 m |
+| 11 | [Stupa](stl/11a_stupa.stl) | 39 x 39 x 65 | 1 h 25 m |
+| | [Naga guardian](stl/11b_naga_guardian.stl) | 58 x 37 x 106 | 2 h 45 m |
 | 12 | [Lotus plinth](stl/12_lotus_plinth.stl), a base for your own statue | 112 x 92 x 24 | 2 h 30 m |
 | 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 52 x 42 x 95 | 1 h 47 m |
 | | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 52 x 42 x 64 | 1 h 22 m |
 | 14 | [Naga Buddha](stl/14_naga_buddha.stl), seated on the coiled serpent under its seven-headed hood | 68 x 54 x 100 | 4 h 10 m |
 | 15 | [Open tower](stl/15_open_tower.stl), with 38 mm doorways on all four sides for larger fish | 65 x 65 x 127 | 4 h 5 m |
+| 16 | [Bayon face tower](stl/16_bayon_tower.stl), a four-faced centrepiece made to be painted ([painting notes](renders/PAINTING.md)) | 92 x 92 x 180 | 9 h 50 m |
 
 *PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers.
 
@@ -53,11 +54,15 @@ See **[PRINTING.md](PRINTING.md)** for weights, print order and full instruction
 
 Rendered from the STL files at true scale, so the spacing is realistic. All but the last are a 14.5 inch cube tank.
 
+**Bayon tower:** the four-faced tower as the centrepiece
+
+![Bayon tower layout](renders/layout_bayon_tower.png)
+
 **Naga Buddha:** the Buddha on the lotus plinth as the centrepiece
 
 ![Naga Buddha layout](renders/layout_naga_buddha.png)
 
-**Lost city:** every part in the set in one tank, with Angkor Wat on the lotus plinth
+**Lost city:** every part except the Bayon tower in one tank, with Angkor Wat on the lotus plinth
 
 ![Lost city layout](renders/layout_lost_city.png)
 

@@ -315,6 +315,9 @@ def gallery_ruin():
 
 
 # ---------- stupa and naga ----------
+STUPA, NAGA = 1.25, 1.65          # enlarged after a test print: the details were too small to read
+
+
 def stupa_and_naga():
     b, d = redented(15.6), 10
     base = stack([(0, b), (7, b), (7.5, off(b, -.5)), (7.5, off(b, -1.4)), (9.5, off(b, -1.4)), (9.5 + .9 * SC, off(b, -.5)), (13, off(b, -.5)), (13.4, off(b, -.9))])
@@ -329,7 +332,7 @@ def stupa_and_naga():
     spire = stack(ring + [(z + 2.4, ngon(.7, 16))])
     leaves = [turn(shift(leaf(4.6, 6, 1.8), x, -12.9, 13.3), 90 * k) for k in range(4) for x in (0,)] + [turn(shift(leaf(3.6, 5, 1.7), 0, -14.4, 13.2), 45 + 90 * k) for k in (0, 1, 3)]
     m = add(base, dome, cap, spire, leaves) - (halfspace(-50, 80, (10.2, -12, 8))[0] ^ box(2, 40, -40, -2, 7.6, 60))
-    stupa = hollow(whole(m, "stupa"), pocket=1.7, vent=False)
+    stupa = hollow(whole(m, "stupa").scale((STUPA,) * 3), pocket=1.5, vent=False)
 
     P = chamfered(13, 10.5, 1.6)
     body = stack([(0, P), (7, P), (7.5, off(P, -.5)), (7.5, off(P, -1.3)), (9.5, off(P, -1.3)), (9.5 + .8 * SC, off(P, -.5)), (12.8, off(P, -.5)), (13.2, off(P, -.9))])
@@ -345,10 +348,12 @@ def stupa_and_naga():
         f = 1.5 + .35 * (i // 2)
         heads += [relief(rot, -3.4, f), relief(eye(-1.4), -3.4 - f, .6, full=True).hull(), relief(eye(1.4), -3.4 - f, .6, full=True).hull(), along_y(rot, -3.6, 3.2)]
     belly = [relief([(-w, z), (w, z), (w * 1.04, z + 1.5), (-w * 1.04, z + 1.5)], -5.2 if z < 18 else -3.4, .7) for z, w in ((23, 4.6), (26.6, 5.2), (30.2, 5.8), (33.8, 6.4), (37.4, 7))]
-    petals = [turn(relief([(x - 1.9, 3), (x + 1.9, 3), (x + 1.9, 4), (x + .35, 6.6), (x - .35, 6.6), (x - 1.9, 4)], -d, .8), 90 * k) for k, n, d in ((0, 5, 10.5), (1, 4, 13), (2, 5, 10.5), (3, 4, 13))
+    petals = [turn(relief([(x - 1.9, 3), (x + 1.9, 3), (x + 1.9, 4), (x + .35, 6.6), (x - .35, 6.6), (x - 1.9, 4)], -d, .8, full=True), 90 * k) for k, n, d in ((0, 5, 10.5), (1, 4, 13), (2, 5, 10.5), (3, 4, 13))
               for x in [(i - (n - 1) / 2) * 4.8 for i in range(n)]]
     m = add(body, hood, heads, belly, petals)
-    naga = hollow(whole(m, "naga"), vent=False)
+    naga = hollow(whole(m, "naga").scale((NAGA,) * 3), vent=False)
+    # the chambers in the flared sides of the hood close before they reach the base, so each gets a slit at its foot, in the back
+    naga = cut(naga, [slit((s * x, -2.5, z), "y", 14, 1.5, 5) for s in (-1, 1) for x, z in ((13.4, 37.6), (21.0, 56.6))])
     return [("11a_stupa", whole(stupa, "stupa"), []), ("11b_naga_guardian", whole(naga, "naga"), [])]
 
 
