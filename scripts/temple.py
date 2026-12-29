@@ -1,4 +1,5 @@
 """Sandstone temple pieces."""
+import solid
 from solid import *
 
 SK = 6.0                                   # buried skirt
@@ -78,8 +79,8 @@ def tower_cavity(tiers=True):
         if mid + 1.2 < start:
             lv += [(mid - .3 - .4 * SC, inner), (mid - .3, off(inner, -.4)), (mid + .4, off(inner, -.4)), (mid + .8, inner)]
         prev, pr, z = inner, R - WALL, z + h
-    neck = off(redented(5.4), -WALL - .25)
-    lv += [(z - (pr - 4.31) * SC, prev), (z, neck), (z + 4.31 * 2.3, neck * .004)]
+    neck, r = off(redented(5.4), -WALL - .25), 5.15 - WALL
+    lv += [(z - (pr - r) * SC, prev), (z, neck), (z + r * 2.3, neck * .004)]
     return stack(lv)
 
 
@@ -137,6 +138,25 @@ def tall_tower():
 
 
 def open_tower():
+    """Both sizes. The large one is drawn with walls that come out exactly three printed lines thick once enlarged."""
+    out, wall = [], WALL
+    for tag, k in sizes("15"):
+        try:
+            globals()["WALL"] = solid.WALL = wall if k == 1 else 1.26 / k
+            body, cavity, vent, doors = _open_tower(0 if k == 1 else 5.8)
+        finally:
+            globals()["WALL"] = solid.WALL = wall
+        if k != 1:                                          # wedges under the roof tiers get thick enough for airy infill, so they are hollowed too
+            body, cavity, vent = [p.scale((k,) * 3) for p in (body, cavity, vent)]
+            cavity = widen(body, cavity, 1.26, 14)
+        else:
+            OUTERS.append(None)
+        cavity = cavity - foot(body, 6 if k == 1 else 8)
+        out.append((tag + "_open_tower", whole(cut(body, cavity, vent), "open tower"), [(n, tuple(c * k for c in p), ax) for n, p, ax in doors]))
+    return out
+
+
+def _open_tower(lift):
     """A larger tower standing on its corners: a 39 mm doorway on all four sides and one more roof tier."""
     small = {k: globals()[k] for k in ("TIERS", "BODY", "SKIRT", "EAVE", "JOINTS", "FACE", "SPRING", "PEAK", "PORCH", "POCKET")}
     globals().update(TIERS=[(25.2, 11.5, 1.2), (21.2, 11.0, 1.2), (17.0, 11.0, 1.1), (12.6, 11.5, 1.0), (8.2, 8.0, .8)], BODY=29.0, SKIRT=31.4, EAVE=63.0,
@@ -148,11 +168,12 @@ def open_tower():
         body, cavity = ruin(body, cavity, 222, 34.4, 56, 79, rng, slope=68, spread=60)        # cornice snapped opposite
         for az, dist, z, depth, side in ((-45, 33.7, 27.2, 2.6, 8), (135, 33.7, 38.0, 2.6, 9), (-46, 35.9, 58.6, 3.4, 30)):
             body, cavity = chip(body, cavity, az, dist, z, depth, side=side)
-        body = cut(body, cavity, slit((0, 1, top - 4.6), "y", 14, 1.6, 4.0))
+        vent = slit((0, 1, top - 4.6 + lift), "y", 14, 1.6, 4.0)
     finally:
         globals().update(small)
-    return [("15_open_tower", whole(body, "open tower"), [("front door", (0, -30, 7.6), 0), ("right door", (30, 0, 7.6), 1),
-                                                          ("back door", (0, 30, 7.6), 0), ("left door", (-30, 0, 7.6), 1)])]
+    return body, cavity, vent, [("front door", (0, -30, 7.6), 0), ("right door", (30, 0, 7.6), 1),
+                                       ("back door", (0, 30, 7.6), 0), ("left door", (-30, 0, 7.6), 1)]
+
 
 # ---------- Angkor Wat ----------
 def small_tower(cx, cy, z0, R, H, n):
@@ -210,9 +231,15 @@ def angkor_wat():
         return b - (halfspace(az, slope, (x, y, z))[0] ^ box(x - r, x + r, y - r, y + r, z - 8, 100))
     for a in ((44, -25.4, 19, -30, 40, 6.5), (-34.7, 16.7, 29.5, 140, 35, 5.4), (23.6, 8.4, 43, 40, 45, 6.6), (-22, -25.4, 19.4, -80, 35, 4.8), (44, 12, 19.2, 10, 40, 4.6)):
         body = snap(body, *a)
-    body = sturdy(hollow(whole(body, "angkor"), rise=1.35), neck=.5, least=1.0, z0=13)
-    body = body - box(40.2, 47, -28, -19, 21, 24)       # the snapped corner tower would end in a sliver too thin to print
-    return [("01_angkor_wat", whole(body, "angkor"), [])]
+    body, out = whole(body, "angkor"), []
+    for tag, k in sizes("01"):
+        m = sturdy(hollow(body.scale((k,) * 3), rise=1.35), neck=.5, least=1.0, z0=13 * k)
+        m = m - box(40.2, 47, -28, -19, 21, 24).scale((k,) * 3)       # the snapped corner tower would end in a sliver too thin to print
+        if k != 1:                                                    # two air slits end in a sliver of a ledge, so they are widened. In mm at a scale of 1.75
+            wide = [slit((44.0, 24.2, 62.2), "y", -2.2, 2.4, 6.4), slit((33.4, 12.6, 69.9), "x", 2.4, 2.4, 6.4)]
+            m = cut(m, [w.scale((k / 1.75,) * 3) for w in wide])
+        out.append((tag + "_angkor_wat", whole(m, "angkor"), []))
+    return out
 
 
 # ---------- gateway ----------

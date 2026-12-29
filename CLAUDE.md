@@ -25,11 +25,13 @@ python -m pip install --target scripts\vendor manifold3d==4.0.0
 
 ## Commands
 
-`python` below means the bundled Python. Pieces are numbered 1-16; 8, 11 and 13 produce several STLs.
+`python` below means the bundled Python. Pieces are numbered 1-18; 8, 11, 13, 17 and 18 produce several STLs, and 1, 14 and 15 also produce a large copy (`01L_`, `14L_`, `15L_`).
 
 ```
 python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
 python scripts/verify.py 2 7            # several pieces, one after another
+SIZE=small python scripts/verify.py 14   # only one size of 1, 14 or 15 (small or large)
+python scripts/pairs.py                 # large copies are still the same design as the small ones
 python scripts/hang.py stl/X.stl        # layers that start in mid-air or step out too far
 python scripts/floating.py stl/X.stl proper      # islands printed on nothing, read from the real toolpath (proper, works or buddha)
 python scripts/where.py stl/X.stl 30 proper     # where the slicer adds support (threshold, preset)
@@ -38,14 +40,15 @@ python scripts/profile_time.py stl/X.stl        # print time by height and featu
 
 blender -b --python scripts/look.py -- 02_ruined_gateway front back    # views: front back close low under
 blender -b --python scripts/lineup.py -- catalogue     # or blend (aquarium_set.blend), or a tank layout named in layouts.py
+blender -b --python scripts/badge.py -- catalogue     # badged JPG copies; no names means all
 python scripts/layouts.py               # check that layout parts fit the tank and do not overlap
 ```
 
-There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9, 10 and 14. Pieces are independent, so run separate processes in parallel (about four at a time). The full catalogue render takes around 10 minutes.
+There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9, 10 and 14. Pieces are independent, so run separate processes in parallel (about four at a time). **Large 1 and 14 are the exception: run one at a time**, since each needs up to 7 GB or more. `DRAFT=_draft` makes a quick low-quality `lineup.py` render under that suffix. The full catalogue render takes around 10 minutes.
 
 ## Architecture
 
-**Pipeline:** `temple.py`, `brick.py`, `rocks.py`, `buddha.py` (one function per design) → `solid.py` (shapes and hollowing) → `verify.py` (writes the STL and tests it) → `look.py` / `lineup.py` (renders from the STLs).
+**Pipeline:** `temple.py`, `brick.py`, `rocks.py`, `buddha.py`, `bayon.py`, `working.py` (one function per design) → `solid.py` (shapes and hollowing) → `verify.py` (writes the STL and tests it) → `look.py` / `lineup.py` (renders from the STLs).
 
 Each design function returns a list of `(name, solid, probes)`. The name's numeric prefix (`02_`, `08a_`) matters: `verify.py` uses it to choose test rules and `lineup.py` uses it to find files. Probes are `(label, point, axis)` openings to measure. A new design must be added to `verify.pieces()`, and to `NAMES`/`spots` in `lineup.py`.
 
@@ -67,13 +70,21 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 
 **`bayon.py`** (piece 16) is sculpted the same way, reusing `buddha.py`'s shapes and approved face, but computes one quarter and mirrors it. It is a centrepiece to be painted, so colour areas meet at steps or grooves (`AREAS`). `hollow()` shreds it into thousands of cells, so it has its own `chamber()`: one smooth cavity, with slots wide enough to survive an epoxy coat. `paint.py` renders the painted mock-up.
 
+**Two sizes:** `solid.LARGE` holds the scale of each large centrepiece, and `sizes()` makes the design function build both from the same drawing, so one change alters both. Only the hollowing differs (chamber size, air slits, `underfill()`). After changing 1, 14 or 15, rebuild both sizes and run `pairs.py`.
+
+**Feet:** `foot()` keeps a flat ring inside the base of the open towers and the Bayon, because tall pieces with thin walls came off the bed. `verify.py` prints the bed contact and warns when it is low.
+
+**`working.py`** (17 incense urn, 18 living stupa) makes parts that lock with a quarter turn. `STONE`, `HOSE`, `GAP` and `HOLE` are the fits; the owner's airstone is about 15 mm wide and 25-30 mm long, and it sets how small the urn can be. `K` and `KS` scale only the outside. The owner found the first versions, half as big again, too large. `dense()` cuts hairline splits into thick places so the slicer fills them solid and the part sinks; `solid.PLAIN` keeps the version without splits for measuring air. The assembled heights and turn are in `PARTS` in `layouts.py`. The stupa's core is straight upright channels because, for a given tightest gap (which decides clogging), they hold the most surface: 4g/(g+w)². The owner ranks surface and clogging above stringing. Its walls are 0.40 mm on purpose: at 0.44 the owner's preset traces each wall twice.
+
 **`field.py`** is the old V2 voxel sculpting engine. `verify.py` uses its flooding and gap measurements, and `buddha.py` its mesher.
 
 ## Judging results
 
-`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces, zen towers, the Buddha and the Bayon tower are judged on support at 30° only. `slicer.py` also knows the owner's `buddha` preset (BUDDHATANK), which `verify.py` does not run: check piece 14 with `floating.py` and `where.py` for it.
+`verify.py` prints PASS or FAIL with support weight in the order proper@30 / proper@55 / works@30 / works@55 (`proper` = 0.2 mm preset, `works` = 0.25 mm). It requires no support, no shallow overhangs, one body, under 0.5 cm³ of trapped air, density of at least 1.1 and openings of at least 24.5 mm. Large pieces, zen towers, the Buddha, the Bayon tower, the urn and the stupa are judged on support at 30° only. `slicer.py` also knows the owner's `buddha` preset (BUDDHATANK), which `verify.py` does not run: check piece 14 with `floating.py` and `where.py` for it.
 
-Two known FAILs were accepted: `08c_carved_block` (density 1.07, plus 0.06 g of support at 55°) and `11b_naga_guardian` (0.06 g at 55°, none at 30°). `07_gallery_ruin` only just passes (1.10).
+`14L_naga_buddha` fails on support (up to about 2.4 g inside, grown from a ledge of 0.04 mm²) and only just on density (1.09). The owner accepted it as "print with support off". Filling the ledges sealed its vents, so do not repeat that.
+
+Two other known FAILs were accepted: `08c_carved_block` (density 1.07, plus 0.06 g of support at 55°) and `11b_naga_guardian` (0.06 g at 55°, none at 30°). `07_gallery_ruin` only just passes (1.10).
 
 **Always look at front and back renders as well.** Passing pieces have still had torn backs, gaps and eaten faces that no test caught.
 

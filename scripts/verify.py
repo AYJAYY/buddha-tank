@@ -24,7 +24,8 @@ def pieces():
     table = {"3": temple.tall_tower, "5": brick.brick_wall}
     for mod, names in (("temple", {"1": "angkor_wat", "2": "gateway", "4": "collapsed_tower", "7": "gallery_ruin", "11": "stupa_and_naga",
                                    "12": "lotus_plinth", "15": "open_tower"}), ("brick", {"6": "brick_corner"}),
-                       ("rocks", {"8": "scatter", "9": "cave_temple", "10": "cliff_shrine", "13": "zen_towers"}), ("buddha", {"14": "naga_buddha"}), ("bayon", {"16": "bayon_tower"})):
+                       ("rocks", {"8": "scatter", "9": "cave_temple", "10": "cliff_shrine", "13": "zen_towers"}), ("buddha", {"14": "naga_buddha"}), ("bayon", {"16": "bayon_tower"}),
+                       ("working", {"17": "incense_urn", "18": "living_stupa"})):
         try:
             m = __import__(mod)
         except ImportError:
@@ -77,30 +78,40 @@ def voxels(name, m, h=.4):
 
 def test(name, m, probes, outer=None):
     # the sculpted Buddha and Bayon tower keep a few mm2 of specks far smaller than a printed line, so the slicer decides there
-    zen = name.startswith(('13', '14', '16'))      # rounded shapes: judged at 45 degrees and the owner's own threshold
+    zen = name.startswith(('13', '14', '16', '17', '18'))      # rounded shapes: judged at 45 degrees and the owner's own threshold
+    big = 'L_' in name or name[:2] in ('17', '18')      # only sliced at the owner's 30 degrees; the large ones run the slicer out of memory at 55
     name += os.environ.get("TAG", "")
     path = os.path.join(ROOT, "stl", name + ".stl")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     m = m.translate((0, 0, -m.bounding_box()[2]))
     solid.write_stl(m, path)
     parts = len(m.decompose())
-    area, spots = overhangs(outer or m, 39 if zen else 60)
-    f = voxels(name, m.rotate((180, 0, 0)).translate((0, 0, m.bounding_box()[5])) if name.startswith(('12', '08', '11')) else m)      # 12 is used upside down
+    w = solid.PLAIN.get(name[4:].replace("_", " "), m)      # without the hairline splits, which the slicer fills with plastic
+    area, spots = overhangs(outer or w, 32 if name[:2] in ('17', '18') else 39 if zen else 60)
+    f = voxels(name, w.rotate((180, 0, 0)).translate((0, 0, m.bounding_box()[5])) if name.startswith(('12', '08', '11')) else w)      # 12 is used upside down
     air = float(f.trapped()[0].sum()) * f.h ** 3 / 1000
     gaps = {n: round(f.gap(p, ax), 1) for n, p, ax in probes}
-    with ThreadPoolExecutor(4) as ex:
-        jobs = [ex.submit(slice_stl, path, "proper")] * 4 if os.environ.get("QUICK") else [ex.submit(slice_stl, path, "proper"), ex.submit(slice_stl, path, "proper", support_material_threshold=55),
-                ex.submit(slice_stl, path, "works"), ex.submit(slice_stl, path, "works", support_material_threshold=55)]
+    with ThreadPoolExecutor(2 if "L_" in name else 4) as ex:
+        run = lambda preset, **kw: ex.submit(slice_stl, path, preset, **kw)
+        jobs = [run("proper"), None, run("works"), None]
+        if os.environ.get("QUICK"):
+            jobs[1:] = jobs[:1] * 3
+        elif big:
+            jobs[1], jobs[3] = jobs[0], jobs[2]
+        else:
+            jobs[1], jobs[3] = run("proper", support_material_threshold=55), run("works", support_material_threshold=55)
         a, b, c, d = [j.result() for j in jobs]
     b0 = m.bounding_box()
     vol = m.volume() / 1000
     sup = [r["support_g"] for r in (a, b, c, d)]
     dens = min(a["grams"], c["grams"]) / vol
-    ok = max(sup[::2] if zen or name[:2] in ('01', '02', '06', '07', '09', '10', '12') else sup) < .005 and area < (10 if name[:2] in ('14', '16') else .01) and parts == 1 and air < .5 and dens >= 1.1 and all(g >= 24.5 for g in gaps.values())
+    ok = max(sup[::2] if zen or 'L_' in name or name[:2] in ('01', '02', '06', '07', '09', '10', '12') else sup) < .005 and area < (10 if name[:2] in ('14', '16', '17', '18') else .01) and parts == 1 and air < .5 and dens >= 1.1 and all(g >= 24.5 for g in gaps.values())
+    grip = m.slice(.1).area()
+    low = b0[5] > 60 and grip < 4 * (b0[5] - b0[2])        # tall for the area that holds it to the bed
     old = BASE.get(name[:2])
     print(f"{'PASS' if ok else 'FAIL'} {name}: {b0[3] - b0[0]:.0f}x{b0[4] - b0[1]:.0f}x{b0[5] - b0[2]:.0f} mm | support g at 30/55 deg, both presets: "
           f"{'/'.join(f'{s:.2f}' for s in sup)} | shallow {area:.2f} mm2 {spots if area >= .01 else ''} | {a['grams']:.0f} g {a['hours']:.2f} h"
-          f"{f' (V2 {old} h)' if old else ''}, 0.25mm preset {c['hours']:.2f} h | density {dens:.2f} | air {air:.2f} cm3 | bodies {parts} | {gaps} | "
+          f"{f' (V2 {old} h)' if old else ''}, 0.25mm preset {c['hours']:.2f} h | density {dens:.2f} | air {air:.2f} cm3 | bodies {parts} | {gaps} | bed contact {grip:.0f} mm2{' (LOW: use a wide outer brim)' if low else ''} | "
           f"tris {m.num_tri()} | {a['warnings']} | sup z {sorted(set(np.round(b['support_z'] + d['support_z'], 0)))[:12]}", flush=True)
     return ok
 

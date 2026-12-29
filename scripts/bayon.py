@@ -6,7 +6,7 @@ By symmetry only the quarter x > 0, y > 0 is computed.
 """
 import math
 import numpy as np
-from solid import JoinType, cut, slit, stack, whole
+from solid import JoinType, cut, foot, slit, stack, whole
 from buddha import ball, even, face, groove, join, limb, mesh, printable, smooth, soften
 
 CHIN, KX, KZ = 48.0, 3.55, 3.45          # where the faces start, and how much larger they are than the Buddha's
@@ -191,9 +191,10 @@ def chamber(body, wall=1.26, k_in=.85, n=300, dz=.5):
 def bayon_tower(h=.35):
     body = tower(h).simplify(.02)
     inside, high = chamber(body)
+    inside = inside - foot(body, 8)                         # without it the tower stands on four thin strips
     # wide enough to stay open under a coat of epoxy, too narrow for a fish: an air slot at the back of the crown, water slots in the foot
-    slots = [slit((0, 0, high - 7.5), "y", 60, 3.0, 8.5)] + [slit((x, 0, -1), "y", 60, 3.0, 8.0) for x in (-22, 22)]
-    slots += [slit((0, 0, -1), "x", s * 60, 3.0, 8.0) for s in (-1, 1)]
+    slots = [slit((0, 0, high - 7.5), "y", 60, 3.0, 8.5)] + [slit((x, 0, 1.6), "y", 60, 3.0, 5.6) for x in (-22, 22)]
+    slots += [slit((0, 0, 1.6), "x", s * 60, 3.0, 5.6) for s in (-1, 1)]
     return [("16_bayon_tower", whole(cut(body, inside, slots), "bayon"), [])]
 
 

@@ -5,7 +5,7 @@ Front is -y. The head is drawn with its chin at z = 0.
 import math
 import numpy as np
 from field import Field
-from solid import Manifold, Mesh, box, hollow, stout, whole
+from solid import Manifold, Mesh, box, hollow, light, sizes, stout, underfill, whole
 
 STEEP = 1.0        # how far a surface may step outward per mm of height; the owner's support setting allows 1.7
 
@@ -347,10 +347,20 @@ def statue(h=.25, fine=.13):
 
 def naga_buddha(h=.25, fine=.13):
     body = statue(h, fine).simplify(.02)
-    body = whole(body, "buddha")
-    m = stout(hollow(body, rise=1.35, shy=1., lim=.36), body)
-    m = m + (body ^ box(-12.7, -9.8, -16.6, -13.2, 0, 29.5))                # column closing a pinhole in the crease under the shin
-    return [("14_naga_buddha", whole(m.simplify(.02), "buddha"), [])]
+    body, out = whole(body, "buddha"), []
+    for tag, k in sizes("14"):
+        b = body
+        if k != 1:
+            b = whole(body.scale((k,) * 3).simplify(.03), "buddha")
+        # larger chambers in the large one: the small one's would mean nine more hours of inner walls
+        m = stout(hollow(b, rise=1.35, shy=1., lim=.36, pocket=2.4 if k == 1 else 4., tol=.01 if k == 1 else .03, front=9 if k == 1 else 60), b)      # no air slits on the big one's arms
+        if k != 1:
+            m = m + (underfill(b, 1.4) - b)             # after hollowing: hollowing the filled shape runs out of memory
+        if k == 1:
+            m = m + (b ^ box(-12.7, -9.8, -16.6, -13.2, 0, 29.5))            # column closing a pinhole in the crease under the shin
+        m = whole(m.simplify(.02 if k == 1 else .03), "buddha")
+        out.append((tag + "_naga_buddha", m if k == 1 else whole(light(m), "buddha"), []))        # keeps the file under GitHub's 100 MB limit
+    return out
 
 
 if __name__ == "__main__":

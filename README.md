@@ -1,8 +1,8 @@
 # Buddha Tank
 
-Cambodian-inspired temple ruins for a small aquarium: 16 designs in 23 STL files, made to print in PETG without supports.
+Cambodian-inspired temple ruins for a small aquarium: 18 designs in 31 STL files, made to print in PETG without supports. Two of them do a job: one hides an airstone and one holds filter bacteria.
 
-![All 16 designs](renders/catalogue_small.jpg)
+![All 18 designs](renders/catalogue_small.jpg)
 
 > **Status:** sliced and checked. Only the stupa and naga guardian have been printed so far, at an earlier, smaller size; both were then enlarged so their details read better. Start with the stupa.
 
@@ -26,16 +26,26 @@ Cambodian-inspired temple ruins for a small aquarium: 16 designs in 23 STL files
 | 13 | Zen rock towers: [tall](stl/13a_zen_tower_tall.stl) | 52 x 42 x 95 | 1 h 47 m |
 | | Zen rock towers: [short](stl/13b_zen_tower_short.stl) | 52 x 42 x 64 | 1 h 22 m |
 | 14 | [Naga Buddha](stl/14_naga_buddha.stl), seated on the coiled serpent under its seven-headed hood | 68 x 54 x 100 | 4 h 10 m |
-| 15 | [Open tower](stl/15_open_tower.stl), with 38 mm doorways on all four sides for larger fish | 65 x 65 x 127 | 4 h 5 m |
-| 16 | [Bayon face tower](stl/16_bayon_tower.stl), a four-faced centrepiece made to be painted ([painting notes](renders/PAINTING.md)) | 92 x 92 x 180 | 9 h 50 m |
+| 15 | [Open tower](stl/15_open_tower.stl), with 38 mm doorways on all four sides for larger fish | 65 x 65 x 127 | 4 h 15 m |
+| 16 | [Bayon face tower](stl/16_bayon_tower.stl), a four-faced centrepiece made to be painted ([painting notes](renders/PAINTING.md)) | 92 x 92 x 180 | 10 h |
+| 17 | Incense urn, an airstone holder whose bubbles rise like smoke: [bowl](stl/17a_urn_bowl.stl) and [lid](stl/17b_urn_lid.stl) | 68 x 56 x 71 assembled | 3 h total |
+| 18 | Living stupa, a home for filter bacteria: [base](stl/18a_stupa_base.stl), [dome](stl/18b_stupa_dome.stl) and [core](stl/18c_stupa_core.stl) | 58 x 58 x 109 assembled | 7 h 30 m total |
 
-*PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers.
+**Large centrepieces:** the same designs, scaled up with their insides reworked. Use one instead of the small version.
+
+| # | Design | Size (mm) | Print time* |
+|---|---|---|---|
+| 1L | [Large Angkor Wat](stl/01L_angkor_wat.stl) | 172 x 128 x 121 | 16 h 10 m |
+| 14L | [Large Naga Buddha](stl/14L_naga_buddha.stl) | 122 x 97 x 180 | 15 h 20 m |
+| 15L | [Large open tower](stl/15L_open_tower.stl), with 62 mm doorways | 104 x 104 x 203 | 11 h 15 m |
+
+*PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers. eufyMake Studio estimates longer for the large pieces: about 21 hours each for the large Angkor Wat and Buddha, and 13 for the large open tower.
 
 ## Printing
 
 - **Material:** plain PETG, one colour
 - **Scale:** 100%
-- **Supports:** off
+- **Supports:** off, always. With supports on, the slicer adds a little material inside the large Naga Buddha that can never be removed
 - **Infill:** 5-10%
 - **Orientation:** as supplied. The lotus plinth prints upside down
 
@@ -48,11 +58,16 @@ See **[PRINTING.md](PRINTING.md)** for weights, print order and full instruction
 - Tilt each piece under water until the bubbles stop. Hold the scatter parts, stupa and naga upside down to fill them.
 - The pieces are light in water, so test that they sink in a bucket and bury the bases of the larger ones slightly.
 - Remove strings and sharp edges, then rinse and soak before use.
+- Keep the air pump above the water line or fit a check valve, so water cannot siphon back through the urn's hose.
 - No filament is guaranteed aquarium-safe. Check with the maker.
 
 ## Example layouts
 
 Rendered from the STL files at true scale, so the spacing is realistic. All but the last are a 14.5 inch cube tank.
+
+**Living temple:** the incense urn with its airstone running, and the living stupa
+
+![Living temple layout](renders/layout_living_temple.png)
 
 **Bayon tower:** the four-faced tower as the centrepiece
 
@@ -62,7 +77,7 @@ Rendered from the STL files at true scale, so the spacing is realistic. All but 
 
 ![Naga Buddha layout](renders/layout_naga_buddha.png)
 
-**Lost city:** every part except the Bayon tower in one tank, with Angkor Wat on the lotus plinth
+**Lost city:** designs 1 to 15 in one tank, with Angkor Wat on the lotus plinth
 
 ![Lost city layout](renders/layout_lost_city.png)
 
@@ -72,7 +87,15 @@ Rendered from the STL files at true scale, so the spacing is realistic. All but 
 | **Ruined quarter** | **Zen shrine** |
 | ![Ruined quarter layout](renders/layout_ruined_quarter.png) | ![Zen shrine layout](renders/layout_zen_shrine.png) |
 
-**Long tank:** every part in a 20 gallon long (30 x 12 x 12 inches)
+| Large Angkor Wat | Large Naga Buddha |
+|---|---|
+| ![Large Angkor Wat layout](renders/layout_large_angkor.png) | ![Large Naga Buddha layout](renders/layout_large_buddha.png) |
+
+**Large open tower**
+
+![Large open tower layout](renders/layout_large_open_tower.png)
+
+**Long tank:** all 18 designs in a 20 gallon long (30 x 12 x 12 inches)
 
 ![Long tank layout](renders/layout_long_tank.png)
 
@@ -82,5 +105,5 @@ Rendered from the STL files at true scale, so the spacing is realistic. All but 
 |---|---|
 | `stl/` | Print-ready models |
 | `renders/` | Catalogue, layouts, and front and back views of each piece |
-| `aquarium_set.blend` | Blender scene with the whole set |
+| `aquarium_set.blend` | Blender scene with the 18 designs (without the large copies, to keep the file small) |
 | `scripts/` | Python scripts that generate, test and render the models. Setup is in [scripts/README.txt](scripts/README.txt) |

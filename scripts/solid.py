@@ -17,6 +17,15 @@ from manifold3d import CrossSection, Manifold, Mesh, OpType, triangulate  # noqa
 
 S, SC = 1.85, 2.5
 WALL = float(os.environ.get("WALL", .84))
+LARGE = {"01": 1.75, "14": 1.8, "15": 1.6}      # centrepiece versions: the same design, enlarged before it is hollowed
+
+
+def sizes(n):
+    """(name prefix, scale) of every version of piece n. SIZE=small or SIZE=large builds only one of them."""
+    both, only = [(n, 1.), (n + "L", LARGE[n])], os.environ.get("SIZE")
+    if only:
+        print(f"    only the {only} version of {n} is being built: build the other one too before finishing")
+    return [both[only == "large"]] if only else both
 
 
 # ---------- outlines (counter-clockwise lists of points) ----------
@@ -243,6 +252,21 @@ def whole(body, name=""):
     return parts[0]
 
 
+def light(m, most=1800000):
+    """Fewer triangles, same shape. Merging the vertices afresh first lets simplify() drop half of them on a hollowed sculpture.
+    `most` triangles make a 90 MB file; GitHub refuses 100 MB."""
+    me = m.to_mesh()
+    v, idx = np.unique(np.asarray(me.vert_properties)[:, :3].astype(np.float32), axis=0, return_inverse=True)
+    t = idx.reshape(-1)[np.asarray(me.tri_verts)]
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+    m = Manifold(Mesh(vert_properties=v, tri_verts=t.astype(np.uint32)))
+    for tol in (.008, .012, .02, .03):
+        q = m.simplify(tol)
+        if q.num_tri() <= most:
+            break
+    return q
+
+
 def sturdy(body, neck=.84, least=3.0, dz=.1, z0=0.):
     """Snap off shards that a printer would leave floating or that would break off in use.
 
@@ -419,6 +443,7 @@ def _inside(cs, P):
 
 
 OUTERS = []      # outer shapes before hollowing, for the overhang scan
+PLAIN = {}          # part name: the solid before its hairline splits, for measuring trapped air
 
 
 LIFT = .03       # keeps the hollowing steps off every height at which a 0.2 or 0.25 mm print samples the model
@@ -463,7 +488,50 @@ def _prune(body, out, wall, dz, N, g, lim=.116):
     return out - Manifold.batch_boolean(extra, OpType.Add) if extra else out
 
 
-def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, shy=0., lim=None):
+def foot(body, width, thick=1.6):
+    """Flat ring inside the base of a hollow piece, so it grips the bed. Eight layers, which print solid. Take it away from the cavity."""
+    P = body.slice(.3)
+    return Manifold.extrude(P.offset(.5, JoinType.Miter) - P.offset(-width, JoinType.Miter), thick + 5).translate((0, 0, -5))
+
+
+def underfill(body, rise=1.2, dz=.1):
+    """Fill under every surface that steps outward faster than `rise` allows, from the top down. For smooth shapes that have been enlarged."""
+    N, top, slabs = int(body.bounding_box()[5] / dz), CrossSection(), []
+    for k in range(N - 1, -1, -1):
+        c = body.slice((k + .5) * dz)
+        want = top.offset(-dz / rise, JoinType.Round, 2, 8) - c if not top.is_empty() else top
+        want = want.simplify(.004)
+        if want.area() > .002:
+            slabs.append(Manifold.extrude(want.offset(.01, JoinType.Miter), dz + .002).translate((0, 0, k * dz)))
+            c = c + want
+        top = c.simplify(.004)
+    more = body + Manifold.batch_boolean(slabs, OpType.Add) if slabs else body
+    print(f"    {more.volume() - body.volume():.0f} mm3 filled in under shallow surfaces")
+    return more
+
+
+def widen(body, cavity, wall, z0=0., rise=1., dz=.1):
+    """Enlarge a hand-drawn cavity: from the top down it spreads as fast as a ceiling at `rise` allows, always a wall away from the outside. Nothing below z0 changes."""
+    OUTERS.append(body)
+    N, g = int(body.bounding_box()[5] / dz), dz / rise
+    at = [(k + .5) * dz + LIFT for k in range(N)]
+    room_ = [_off(body.slice(z), -wall) for z in at]
+    near = max(1, round(.5 / dz))                          # stay clear of ledges just above and below
+    prev, slabs = CrossSection(), []
+    for k in range(N - 1, int(z0 / dz), -1):
+        R = room_[k]
+        for j in range(max(0, k - near), min(N, k + near + 1)):
+            R = R ^ room_[j]
+        R = _off(_off(R, -2), 2)                            # no narrow pockets inside the ornaments
+        own = cavity.slice(at[k])
+        now = (own + ((prev.offset(g * .96, JoinType.Bevel) if not prev.is_empty() else prev) ^ R)).simplify(.005)
+        if not now.is_empty():
+            slabs.append(Manifold.extrude(now, dz + .002).translate((0, 0, k * dz + LIFT)))
+        prev = now
+    return cavity + Manifold.batch_boolean(slabs, OpType.Add)
+
+
+def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, shy=0., lim=None, front=9):
     """Hollow any solid from below so that it prints without support and holds no infill.
 
     Works down from the top in layers. A chamber starts as a thin ridge and may only widen as fast as a
@@ -471,6 +539,7 @@ def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, sh
     reach get a chamber of their own, with a partition that runs down to the bed. Every chamber gets an
     air slit at its highest point and a water slit at its foot, towards the back wherever possible.
     lim is how far the outside may step out per layer before the clean-up trims it.
+    front is how many mm longer another way out may be before a slit opens at the front.
     """
     wall = WALL if wall is None else wall
     body = body.translate((0, 0, -body.bounding_box()[2]))
@@ -549,7 +618,7 @@ def hollow(body, wall=None, pocket=2.4, dz=.25, vent=True, tol=.01, rise=2.5, sh
         best = None
         others = [c for j, c in enumerate(done[k]) if not c.is_empty() and
                   ((apex[j], -j) > (apex[i], -i) if air else j < i)]
-        for ax, sg, cost in (("y", 1, 0), ("x", 1, 3), ("x", -1, 3), ("y", -1, 9)):
+        for ax, sg, cost in (("y", 1, 0), ("x", 1, 3), ("x", -1, 3), ("y", -1, front)):
             t = np.arange(0, 60, .2)
             for p in pts:
                 L = np.stack([p[0] + (sg * t if ax == "x" else 0 * t), p[1] + (sg * t if ax == "y" else 0 * t)], 1)
