@@ -158,7 +158,7 @@ def incense_urn(h=.35):
 
 
 # ---------- 18 living stupa ----------
-DECK, CORE, TALL, RINGS = 8., 18.4, 54., 5            # core seat height, core radius and height, rings of channels round the middle one
+DECK, CORE, TALL, RINGS = 8., 18.4, 54., 8            # core seat height, core radius and height, rings of channels round the middle one
 SKIRT = 21.5
 KS = .64                   # scale of the dome's heights; walls, screens and lock stay in real mm
 
@@ -220,8 +220,11 @@ def stupa_core(R=CORE, high=TALL, rings=RINGS, line=.40, rim=.84):
     """A mandala of straight upright channels: single-line walls inside a two-line outer wall. Ring k has 6k cells, so all are about as wide as deep.
 
     For a given tightest gap g and wall w, straight channels hold 4g/(g+w)^2 of surface per volume, the most of any pattern tried. A gyroid
-    with the same gap has 30% less. Keep `line` at 0.40: from 0.44 the slicer traces each wall twice, which adds 40% plastic and two hours. Debris can also fall straight through. Small windows in the rings let water cross sideways."""
+    with the same gap has 30% less. Keep `line` at 0.40: from 0.44 the slicer traces each wall twice, which adds 40% plastic and two hours. Debris can also fall straight through.
+    Fins inside wider channels were tried: for the same surface they leave far less clear width than simply using more rings.
+    Small windows in the rings let water cross sideways."""
     q = (R - rim + line / 2) / (rings + .5)                 # ring spacing; the gap is q - line
+    e = min(1, (q - line) / 2.8)                            # windows shrink with the channels
     disc = lambda a, z0=0, z1=high: prism(ngon(a, 144), z0, z1)
     walls, wins = [disc(R) - disc(R - rim, -1, high + 1)], []
     for k in range(1, rings + 1):
@@ -233,12 +236,12 @@ def stupa_core(R=CORE, high=TALL, rings=RINGS, line=.40, rim=.84):
             mid = at + 180 / n
             z = 5 + 4.5 * (i % 2)
             while z < high - 4:                             # each cell opens into the ring inside it
-                wins.append(along_y([(-.95, z), (0, z - 1.6), (.95, z), (0, z + 1.6)], -a - .35, -a + .35).rotate((0, 0, mid)))
+                wins.append(along_y([(-.95 * e, z), (0, z - 1.6 * e), (.95 * e, z), (0, z + 1.6 * e)], -a - .35, -a + .35).rotate((0, 0, mid)))
                 z += 9
             if k == rings:                                  # and the outer cells open widely to the screens
                 z = 3.6 + 4.2 * (i % 2)
                 while z < high - 4:
-                    wins.append(along_y([(-1.15, z - 1.2), (0, z - 3.1), (1.15, z - 1.2), (1.15, z + 1.2), (0, z + 3.1), (-1.15, z + 1.2)], -R - 1, -R + rim + .1).rotate((0, 0, mid)))
+                    wins.append(along_y([(-1.15 * e, z - 1.2), (0, z - 3.1), (1.15 * e, z - 1.2), (1.15 * e, z + 1.2), (0, z + 3.1), (-1.15 * e, z + 1.2)], -R - 1, -R + rim + .1).rotate((0, 0, mid)))
                     z += 8.4
     shape = ring([(0, 0), (R, 0), (R, high - 6), (R - 6.4, high), (0, high)], n=144)      # follows the inside of the dome
     return whole(cut(add(walls), wins) ^ shape, "stupa core")

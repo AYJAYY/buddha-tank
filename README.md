@@ -4,7 +4,7 @@ Cambodian-inspired temple ruins for a small aquarium: 18 designs in 31 STL files
 
 ![All 18 designs](renders/catalogue_small.jpg)
 
-> **Status:** sliced and checked. Only the stupa and naga guardian have been printed so far, at an earlier, smaller size; both were then enlarged so their details read better. Start with the stupa.
+> **Status:** sliced and checked. Only the stupa and naga guardian have been printed so far, at an earlier, smaller size; both were then enlarged so their details read better. The living stupa (18) has been printed too and its quarter-turn lock works; its newer, denser core has not been printed yet. Start with the stupa (11a).
 
 ## The set
 
@@ -29,7 +29,7 @@ Cambodian-inspired temple ruins for a small aquarium: 18 designs in 31 STL files
 | 15 | [Open tower](stl/15_open_tower.stl), with 38 mm doorways on all four sides for larger fish | 65 x 65 x 127 | 4 h 15 m |
 | 16 | [Bayon face tower](stl/16_bayon_tower.stl), a four-faced centrepiece made to be painted ([painting notes](renders/PAINTING.md)) | 92 x 92 x 180 | 10 h |
 | 17 | Incense urn, an airstone holder whose bubbles rise like smoke: [bowl](stl/17a_urn_bowl.stl) and [lid](stl/17b_urn_lid.stl) | 68 x 56 x 71 assembled | 3 h total |
-| 18 | Living stupa, a home for filter bacteria: [base](stl/18a_stupa_base.stl), [dome](stl/18b_stupa_dome.stl) and [core](stl/18c_stupa_core.stl) | 58 x 58 x 109 assembled | 7 h 30 m total |
+| 18 | Living stupa, a home for filter bacteria: [base](stl/18a_stupa_base.stl), [dome](stl/18b_stupa_dome.stl) and [core](stl/18c_stupa_core.stl) | 58 x 58 x 109 assembled | 8 h 25 m total |
 
 **Large centrepieces:** the same designs, scaled up with their insides reworked. Use one instead of the small version.
 
