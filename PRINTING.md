@@ -1,6 +1,6 @@
 # Printing the Angkor aquarium set (V3)
 
-Checked by slicing with copies of your two M5C PETG presets in PrusaSlicer. **Only the stupa and naga guardian have been printed so far**, at an earlier, smaller size. The naga's details were unreadable, so it is now 65% bigger, and the stupa 25% bigger. The new sizes have not been printed yet, so start with one small piece. The living stupa (18) has also been printed and its lock works, but not yet with its newer, denser core.
+Checked by slicing with copies of your two M5C PETG presets in PrusaSlicer. **Only the stupa and naga guardian have been printed so far**, at an earlier, smaller size. The naga's details were unreadable, so it is now 65% bigger, and the stupa 25% bigger. The new sizes have not been printed yet, so start with one small piece. The living stupa (18) has also been printed and its lock works, but not yet with its new woven core.
 
 ## Settings
 | Setting | Value |
@@ -41,12 +41,12 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 17b_urn_lid | 51 x 51 x 48 | 14 g | 1 h 20 m | 1 h |
 | 18a_stupa_base | 58 x 58 x 26 | 29 g | 2 h 55 m | 2 h 20 m |
 | 18b_stupa_dome | 52 x 52 x 93 | 27 g | 2 h 30 m | 2 h |
-| 18c_stupa_core | 37 x 37 x 54 | 27 g | 3 h | 2 h 05 m |
+| 18c_stupa_core | 37 x 37 x 63 | 23 g | 2 h 10 m | 1 h 45 m |
 | 01L_angkor_wat | 172 x 128 x 121 | 197 g | 16 h 10 m | 14 h |
 | 14L_naga_buddha | 122 x 97 x 180 | 177 g | 15 h 20 m | 13 h 30 m |
 | 15L_open_tower | 104 x 104 x 203 | 131 g | 11 h 15 m | 9 h 25 m |
 
-Times are PrusaSlicer estimates; eufyMake Studio estimates longer for the large pieces: about 21 h each for 01L and 14L, and 13 h for 15L. It also estimates longer for 18c: the earlier, more open core came out at almost twice the time shown here.
+Times are PrusaSlicer estimates; eufyMake Studio estimates longer for the large pieces: about 21 h each for 01L and 14L, and 13 h for 15L. It may also estimate longer for 18c: an earlier core came out at almost twice PrusaSlicer's time.
 
 ## Print order
 1. **11a_stupa**: a test, under an hour and a half, of surface, strength and sinking.
@@ -73,18 +73,23 @@ Made for a small cylinder airstone, about 15 mm wide and 25-30 mm long, on ordin
 5. Start with gentle air and turn it up slowly.
 
 ## Living stupa (18): a home for filter bacteria
-The removable core has about 850 cm2 of surface: 217 straight upright channels in eight rings, 1.7 mm at the tightest. (The first version had 590 cm2 and 2.8 mm channels. The outside is unchanged, so the new core fits a stupa already printed.) Bacteria that turn fish waste into less harmful nitrate settle on it. Straight channels hold more surface than a gyroid or lattice with the same tightest gap, and debris can fall out of the bottom.
+![The core inside the stupa, cut open](renders/18_living_stupa_inside.png)
 
-**Print settings for the core (18c):** supports off, thin wall detection **on** (or the Arachne wall generator), plain PETG, 5 mm brim. The inner walls are 0.40 mm, a single printed line, and may vanish or be traced twice in slicers without those settings. 0.25 mm layers are fine and quicker. Infill and top layers make no difference.
+The removable core is a block woven from single printed lines, with about 1,300 cm2 (1.4 square feet) of surface, in a shape that fills the dome. It replaces a core of straight tunnels that had 850 cm2. **The base and dome are unchanged, so it fits a stupa already printed.** Bacteria that turn fish waste into less harmful nitrate settle on it.
+
+- **Open on all sides.** Water can enter from the sides, below and above. Straight 1.1 mm shafts run from top to bottom, so fine debris can fall through.
+- **Keeps working as it grows.** By calculation, with a typical 0.1-0.15 mm film of bacteria it has nearly twice the surface of the tunnel core. If the film gets as thick as 0.25 mm the side windows (0.5 mm high) close and that advantage is gone, so rinse it before it looks slimy or blocked.
+
+**Print settings for the core (18c):** supports **off**, thin wall detection **on** (or the Arachne wall generator), plain PETG, 5 mm outer brim. Use 0.25 or 0.2 mm layers. The strands are 0.42 mm, a single printed line, and may vanish in slicers without those settings. Every strand is a chain of 1.1 mm bridges, so the slicer warns about "loose extrusions" and "collapsing overhang": that is expected. Use dry filament and good retraction, because strings would block the shafts. To check your settings first, print only the bottom 10 mm and hold it up to a light: you should see through it.
 
 1. Stand the core on the bars inside the base, lower the dome over it and lock it the same way as the urn's lid.
 2. Place it where the filter's current passes. It is too small to hold an airstone, but one bubbling nearby helps keep water moving. Set it down with the lattice in the base clear of the gravel.
 3. Allow several weeks for bacteria to grow.
-4. Finer channels need checking more often. If it clogs, swish the core or squirt the channels from above in **old tank water**. Tap water can kill the bacteria.
+4. Check it every few weeks. To clean it, swish the core or squirt it from above in **old tank water**. Tap water can kill the bacteria.
 
-For more capacity, swap the core for coarse aquarium sponge cut to 37 mm across and 54 mm tall.
+Coarse aquarium sponge cut to 37 mm across and 54 mm tall also fits, if you would rather not print a core.
 
-It adds to your filter and does not replace it. Sponge or porous ceramic holds more bacteria for its size. Neither piece has been printed yet, so check that the lids lock and the parts sink before relying on them.
+It adds to your filter and does not replace it: with no pump, how much it does depends on the current around it. The stupa's lock has been printed and works. The urn and the woven core have not been printed yet, so check that the urn's lid locks and the parts sink before relying on them.
 
 ## Painting the Bayon tower
 See [renders/PAINTING.md](renders/PAINTING.md) for colours, order, sealing and the checks to make before it goes in the tank.

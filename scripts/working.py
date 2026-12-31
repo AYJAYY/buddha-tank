@@ -158,7 +158,9 @@ def incense_urn(h=.35):
 
 
 # ---------- 18 living stupa ----------
-DECK, CORE, TALL, RINGS = 8., 18.4, 54., 8            # core seat height, core radius and height, rings of channels round the middle one
+DECK = 8.                  # height the core stands at
+STRAND, PITCH, COURSE = .42, 1.5, .5                  # the core's weave: strand width (one printed line), spacing, height of a course
+PROFILE = [(0, 18.4), (46.5, 18.4), (51.5, 16.4), (56.5, 12.4), (63, 5.6)]      # the core's (height, radius), about 1 mm inside the dome
 SKIRT = 21.5
 KS = .64                   # scale of the dome's heights; walls, screens and lock stay in real mm
 
@@ -216,35 +218,33 @@ def stupa_dome():
     return dense(whole(cut(m, screens, vents), "stupa dome"), "stupa dome")
 
 
-def stupa_core(R=CORE, high=TALL, rings=RINGS, line=.40, rim=.84):
-    """A mandala of straight upright channels: single-line walls inside a two-line outer wall. Ring k has 6k cells, so all are about as wide as deep.
+def serpentine(r):
+    """One unbroken line filling a circle of radius r with strands along x, PITCH apart."""
+    n, path = int(r / PITCH), []
+    for k in range(-n, n + 1):
+        x = math.sqrt(max(r * r - (k * PITCH) ** 2, 0))
+        if x > PITCH / 2:
+            e = 1 if len(path) % 4 else -1
+            path += [(e * x, k * PITCH), (-e * x, k * PITCH)]
+    dot = ngon(STRAND / 2 / math.cos(math.pi / 12), 12)
+    return CrossSection.batch_boolean([CrossSection.batch_hull([CrossSection([dot + p]), CrossSection([dot + q])]) for p, q in zip(path, path[1:])], OpType.Add)
 
-    For a given tightest gap g and wall w, straight channels hold 4g/(g+w)^2 of surface per volume, the most of any pattern tried. A gyroid
-    with the same gap has 30% less. Keep `line` at 0.40: from 0.44 the slicer traces each wall twice, which adds 40% plastic and two hours. Debris can also fall straight through.
-    Fins inside wider channels were tried: for the same surface they leave far less clear width than simply using more rings.
-    Small windows in the rings let water cross sideways."""
-    q = (R - rim + line / 2) / (rings + .5)                 # ring spacing; the gap is q - line
-    e = min(1, (q - line) / 2.8)                            # windows shrink with the channels
-    disc = lambda a, z0=0, z1=high: prism(ngon(a, 144), z0, z1)
-    walls, wins = [disc(R) - disc(R - rim, -1, high + 1)], []
-    for k in range(1, rings + 1):
-        a, n = (k - .5) * q, 6 * k
-        walls.append(disc(a + line / 2) - disc(a - line / 2, -1, high + 1))
-        for i in range(n):
-            at = 360 / n * (i + k % 2 / 2)
-            walls.append(box(-line / 2, line / 2, -a - q, -a, 0, high).rotate((0, 0, at)))
-            mid = at + 180 / n
-            z = 5 + 4.5 * (i % 2)
-            while z < high - 4:                             # each cell opens into the ring inside it
-                wins.append(along_y([(-.95 * e, z), (0, z - 1.6 * e), (.95 * e, z), (0, z + 1.6 * e)], -a - .35, -a + .35).rotate((0, 0, mid)))
-                z += 9
-            if k == rings:                                  # and the outer cells open widely to the screens
-                z = 3.6 + 4.2 * (i % 2)
-                while z < high - 4:
-                    wins.append(along_y([(-1.15 * e, z - 1.2), (0, z - 3.1), (1.15 * e, z - 1.2), (1.15 * e, z + 1.2), (0, z + 3.1), (-1.15 * e, z + 1.2)], -R - 1, -R + rim + .1).rotate((0, 0, mid)))
-                    z += 8.4
-    shape = ring([(0, 0), (R, 0), (R, high - 6), (R - 6.4, high), (0, high)], n=144)      # follows the inside of the dome
-    return whole(cut(add(walls), wins) ^ shape, "stupa core")
+
+def stupa_core():
+    """A woven block: every course is one serpentine strand, a single printed line wide, and every other course is turned 90 degrees.
+
+    Strands show their tops and undersides as well as their sides, and gain surface as a film of bacteria thickens them, where a tunnel loses it.
+    cm2 per cm3, clean / with a 0.15 mm film: this weave 21 / 24, straight tunnels 1.7 mm wide 15 / 13. Water can also enter from every side.
+    Keep the courses aligned: staggering them looks finer, but nothing over 0.5 mm could then fall through. Aligned shafts pass 1 mm.
+    Every second pair of courses is mirrored, so the strand's U-turns swap sides and leave taller windows in the outside.
+    The strands are bridges held every PITCH mm. The top follows the inside of the dome."""
+    n, parts = round(PROFILE[-1][0] / COURSE), []
+    for k in range(n):
+        r = float(np.interp((k + 1) * COURSE, *zip(*PROFILE))) - STRAND / 2
+        c = serpentine(r)
+        c = c.mirror((1, 0)) if k % 4 > 1 else c
+        parts.append(Manifold.extrude(c.rotate(90 * (k % 2)), COURSE).translate((0, 0, k * COURSE)))
+    return whole(add(parts), "stupa core")
 
 
 def living_stupa():

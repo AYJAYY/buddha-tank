@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
 import solid
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from field import Field
 from slicer import slice_stl
 
@@ -76,7 +76,58 @@ def voxels(name, m, h=.4):
     return f
 
 
+def reach(path, dz, first):
+    """How far (mm) plastic ever gets from the layer below it, and at what height."""
+    from hang import load
+    m, prev, worst = load(path), None, (0., 0.)
+    for i in range(int((m.bounding_box()[5] - first) / dz) + 1):
+        c = m.slice(first + (i - .5) * dz if i else first / 2).simplify(.01)
+        if prev is not None:
+            d = 0.
+            while d < 4 and (c - prev.offset(d + .05, solid.JoinType.Round, 2, 12)).area() > .02:
+                d += .1
+            worst = max(worst, (round(d, 1), round(first + i * dz, 1)))
+        prev = c
+    return worst
+
+
+def held(path, turn):
+    """cm3 of air held back when the piece is turned like this."""
+    from hang import load
+    m = load(path).rotate(turn)
+    f = voxels("held", m.translate((0, 0, -m.bounding_box()[2])), .25)
+    return float(f.trapped()[0].sum()) * f.h ** 3 / 1000
+
+
+def woven(name, m):
+    """The stupa's core is all short bridges, so it is judged on how far they reach and on the real toolpath, with support off."""
+    from floating import check
+    from working import COURSE, PITCH, PROFILE, STRAND
+    path = os.path.join(ROOT, "stl", name + os.environ.get("TAG", "") + ".stl")
+    solid.write_stl(m, path)
+    b, vol, parts = m.bounding_box(), m.volume() / 1000, len(m.decompose())
+    room = solid.stack([(z, solid.ngon(r, 96)) for z, r in PROFILE]).volume() / 1000
+    with ProcessPoolExecutor(8) as ex:
+        far = [ex.submit(reach, path, *q) for q in ((.2, .14), (.25, .2))]
+        air = [ex.submit(held, path, t) for t in ((0, 0, 0), (180, 0, 0))]
+        cut = [ex.submit(slice_stl, path, p, support_material=0) for p in ("proper", "works")]
+        bits = [ex.submit(check, path, p) for p in ("proper", "works")]
+        far, air, cut, bits = [[j.result() for j in q] for q in (far, air, cut, bits)]
+    gaps = 0       # courses with a strand missing
+    for k in range(round(b[5] / COURSE)):
+        inside = solid.CrossSection([solid.ngon(float(np.interp((k + 1) * COURSE, *zip(*PROFILE))) - 2, 96)])
+        gaps += not (inside - m.slice((k + .5) * COURSE).offset((PITCH - STRAND) / 2 + .06, solid.JoinType.Round, 2, 16)).is_empty()
+    dens = min(c["grams"] for c in cut) / vol
+    ok = parts == 1 and not gaps and max(f[0] for f in far) <= 1.4 and max(air) < .5 and not any(bits) and dens >= 1.1
+    print(f"{'PASS' if ok else 'FAIL'} {name}: {b[3] - b[0]:.0f}x{b[4] - b[1]:.0f}x{b[5]:.0f} mm | surface {m.surface_area() / 100:.0f} cm2 in {room:.0f} cm3 | furthest from the layer below {far} | "
+          f"floating islands {[len(q) for q in bits]} | courses with a gap {gaps} | {cut[0]['grams']:.0f} g {cut[0]['hours']:.2f} h, 0.25mm preset {cut[1]['hours']:.2f} h {cut[1]['grams']:.0f} g | density {dens:.2f} | "
+          f"air upright/upside down {air[0]:.2f}/{air[1]:.2f} cm3 | bodies {parts} | bed contact {m.slice(.1).area():.0f} mm2 | tris {m.num_tri()} | {cut[0]['warnings']}", flush=True)
+    return ok
+
+
 def test(name, m, probes, outer=None):
+    if name.startswith("18c"):
+        return woven(name, m)
     # the sculpted Buddha and Bayon tower keep a few mm2 of specks far smaller than a printed line, so the slicer decides there
     zen = name.startswith(('13', '14', '16', '17', '18'))      # rounded shapes: judged at 45 degrees and the owner's own threshold
     big = 'L_' in name or name[:2] in ('17', '18')      # only sliced at the owner's 30 degrees; the large ones run the slicer out of memory at 55
