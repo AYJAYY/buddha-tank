@@ -161,6 +161,7 @@ def incense_urn(h=.35):
 DECK = 8.                  # height the core stands at
 STRAND, PITCH, COURSE = .42, 1.5, .5                  # the core's weave: strand width (one printed line), spacing, height of a course
 PROFILE = [(0, 18.4), (46.5, 18.4), (51.5, 16.4), (56.5, 12.4), (63, 5.6)]      # the core's (height, radius), about 1 mm inside the dome
+FOAM = (18., 45.)          # the foam core's pocket: width (a multiple of 2 PITCH) and height of the sponge block
 SKIRT = 21.5
 KS = .64                   # scale of the dome's heights; walls, screens and lock stay in real mm
 
@@ -247,9 +248,60 @@ def stupa_core():
     return whole(add(parts), "stupa core")
 
 
+def pocket(k):
+    """Half-size of the foam core's pocket in course k: how far its cut strands stop from the middle, and which strands are cut.
+
+    Above the foam it closes by one PITCH every second course. Each course is cut to suit the one below, so every new edge strand
+    lies on strand ends and no strand has to cross the open pocket."""
+    half, s = FOAM[0] / 2, k - round(FOAM[1] / COURSE)
+    at = lambda q: half if q < 0 else max(half - PITCH * (q // 2 + 1), 0.)
+    return at(s), at(s - 1)
+
+
+def around(r, end, cross):
+    """Like serpentine(), but strands less than `cross` from the middle stop `end` short of it, leaving a square pocket."""
+    n, main, side = int(r / PITCH), [], []                  # side: the far halves of the cut strands
+    for k in range(-n, n + 1):
+        y, x = k * PITCH, math.sqrt(max(r * r - (k * PITCH) ** 2, 0))
+        if x <= PITCH / 2:
+            continue
+        if end > .01 and abs(y) < cross - .01:
+            tip = end + (.1 if end < FOAM[0] / 2 else 0)          # the ends that reach out over the pocket stop a little short
+            main.append((y, -x, -tip, True))
+            side.append((y, tip, x, True))
+        else:
+            main.append((y, -x, x, False))
+    dot = ngon(STRAND / 2 / math.cos(math.pi / 12), 12)
+    line = lambda p, q: CrossSection.batch_hull([CrossSection([dot + p]), CrossSection([dot + q])])
+    out = []
+    for rows in (main, side):
+        for i, (y, a, b, inner) in enumerate(rows):
+            out.append(line((a, y), (b, y)))
+            if i + 1 < len(rows):
+                y2, a2, b2, inner2 = rows[i + 1]
+                if i % 2:                                   # U-turns swap ends, as in one continuous line
+                    out.append(line((a, y), (a2, y2)))
+                elif inner == inner2:                       # never across the pocket
+                    out.append(line((b, y), (b2, y2)))
+    return CrossSection.batch_boolean(out, OpType.Add)
+
+
+def stupa_foam_core():
+    """The woven core with a square pocket for a block of sponge, pushed in from underneath. The outside is the same as stupa_core()'s.
+
+    The base's bars hold the sponge in. The weave closes over it in steps, so there is no roof to support."""
+    n, parts = round(PROFILE[-1][0] / COURSE), []
+    for k in range(n):
+        r = float(np.interp((k + 1) * COURSE, *zip(*PROFILE))) - STRAND / 2
+        c = around(r, *pocket(k))
+        c = c.mirror((1, 0)) if k % 4 > 1 else c
+        parts.append(Manifold.extrude(c.rotate(90 * (k % 2)), COURSE).translate((0, 0, k * COURSE)))
+    return whole(add(parts), "stupa foam core")
+
+
 def living_stupa():
     base, _ = stupa_base()
-    return [("18a_stupa_base", base, []), ("18b_stupa_dome", stupa_dome(), []), ("18c_stupa_core", stupa_core(), [])]
+    return [("18a_stupa_base", base, []), ("18b_stupa_dome", stupa_dome(), []), ("18c_stupa_core", stupa_core(), []), ("18d_stupa_foam_core", stupa_foam_core(), [])]
 
 
 if __name__ == "__main__":

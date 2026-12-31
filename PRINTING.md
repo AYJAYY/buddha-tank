@@ -42,6 +42,7 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 18a_stupa_base | 58 x 58 x 26 | 29 g | 2 h 55 m | 2 h 20 m |
 | 18b_stupa_dome | 52 x 52 x 93 | 27 g | 2 h 30 m | 2 h |
 | 18c_stupa_core | 37 x 37 x 63 | 23 g | 2 h 10 m | 1 h 45 m |
+| 18d_stupa_foam_core (instead of 18c) | 37 x 37 x 63 | about 18 g | about 1 h 50 m | about 1 h 25 m |
 | 01L_angkor_wat | 172 x 128 x 121 | 197 g | 16 h 10 m | 14 h |
 | 14L_naga_buddha | 122 x 97 x 180 | 177 g | 15 h 20 m | 13 h 30 m |
 | 15L_open_tower | 104 x 104 x 203 | 131 g | 11 h 15 m | 9 h 25 m |
@@ -88,6 +89,18 @@ The removable core is a block woven from single printed lines, with about 1,300 
 4. Check it every few weeks. To clean it, swish the core or squirt it from above in **old tank water**. Tap water can kill the bacteria.
 
 Coarse aquarium sponge cut to 37 mm across and 54 mm tall also fits, if you would rather not print a core.
+
+### Foam core (18d): the same core with room for a piece of sponge
+![The foam core inside the stupa, cut open](renders/18_living_stupa_foam_inside.png)
+
+Print **either** 18c or 18d. The outside is identical, so 18d fits the same base and dome.
+
+- **Sponge:** cut a block **18 x 18 x 45 mm** (about 0.7 x 0.7 x 1.75 inches) from coarse aquarium sponge, 20-30 ppi. The pocket is 17.6 mm wide, so it grips lightly. Do not use household sponge, which may contain chemicals.
+- **Fitting it:** push the sponge in from underneath until it is level with the bottom, then stand the core on the bars in the base. The bars keep it in, and the weave closes over the top.
+- **Why choose it:** a piece cut from a sponge already running in a healthy tank brings its bacteria with it. Move it wet, in tank water. You can also lift it out to rinse or replace.
+- **What you give up:** the printed surface is about 1,000 cm2 instead of 1,300, and coarse sponge does not make up all of the difference. If you have no use for the sponge, print 18c.
+- **Printing:** use the same settings as 18c, including the test of the bottom 10 mm. Check that the sponge slides into that test piece. The new part is the stepped roof inside, 45-50 mm up, where strands reach out up to 1.4 mm; stray strings there will not matter.
+- **Not test printed yet.** Its weight and times are scaled from 18c, because it was sliced without the owner's presets.
 
 It adds to your filter and does not replace it: with no pump, how much it does depends on the current around it. The stupa's lock has been printed and works. The urn and the woven core have not been printed yet, so check that the urn's lid locks and the parts sink before relying on them.
 

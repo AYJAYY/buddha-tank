@@ -100,9 +100,10 @@ def held(path, turn):
 
 
 def woven(name, m):
-    """The stupa's core is all short bridges, so it is judged on how far they reach and on the real toolpath, with support off."""
+    """The stupa's cores are all short bridges, so they are judged on how far they reach and on the real toolpath, with support off."""
     from floating import check
-    from working import COURSE, PITCH, PROFILE, STRAND
+    from working import COURSE, FOAM, PITCH, PROFILE, STRAND, pocket
+    foam = name.startswith("18d")
     path = os.path.join(ROOT, "stl", name + os.environ.get("TAG", "") + ".stl")
     solid.write_stl(m, path)
     b, vol, parts = m.bounding_box(), m.volume() / 1000, len(m.decompose())
@@ -116,17 +117,21 @@ def woven(name, m):
     gaps = 0       # courses with a strand missing
     for k in range(round(b[5] / COURSE)):
         inside = solid.CrossSection([solid.ngon(float(np.interp((k + 1) * COURSE, *zip(*PROFILE))) - 2, 96)])
+        if foam and pocket(k)[0]:
+            inside -= solid.CrossSection.square([2 * q + .4 for q in pocket(k)], True).rotate(90 * (k % 2))      # the sponge's pocket is meant to be empty
         gaps += not (inside - m.slice((k + .5) * COURSE).offset((PITCH - STRAND) / 2 + .06, solid.JoinType.Round, 2, 16)).is_empty()
     dens = min(c["grams"] for c in cut) / vol
-    ok = parts == 1 and not gaps and max(f[0] for f in far) <= 1.4 and max(air) < .5 and not any(bits) and dens >= 1.1
+    w = FOAM[0] - .5        # the sponge is squeezed a little
+    blocked = (m ^ solid.box(-w / 2, w / 2, -w / 2, w / 2, 0, FOAM[1])).volume() if foam else 0.
+    ok = parts == 1 and not gaps and blocked < .01 and max(f[0] for f in far) <= 1.4 and max(air) < .5 and not any(bits) and dens >= 1.1
     print(f"{'PASS' if ok else 'FAIL'} {name}: {b[3] - b[0]:.0f}x{b[4] - b[1]:.0f}x{b[5]:.0f} mm | surface {m.surface_area() / 100:.0f} cm2 in {room:.0f} cm3 | furthest from the layer below {far} | "
-          f"floating islands {[len(q) for q in bits]} | courses with a gap {gaps} | {cut[0]['grams']:.0f} g {cut[0]['hours']:.2f} h, 0.25mm preset {cut[1]['hours']:.2f} h {cut[1]['grams']:.0f} g | density {dens:.2f} | "
+          f"floating islands {[len(q) for q in bits]} | courses with a gap {gaps} | {f'sponge pocket blocked {blocked:.2f} mm3 | ' if foam else ''}{cut[0]['grams']:.0f} g {cut[0]['hours']:.2f} h, 0.25mm preset {cut[1]['hours']:.2f} h {cut[1]['grams']:.0f} g | density {dens:.2f} | "
           f"air upright/upside down {air[0]:.2f}/{air[1]:.2f} cm3 | bodies {parts} | bed contact {m.slice(.1).area():.0f} mm2 | tris {m.num_tri()} | {cut[0]['warnings']}", flush=True)
     return ok
 
 
 def test(name, m, probes, outer=None):
-    if name.startswith("18c"):
+    if name.startswith(("18c", "18d")):
         return woven(name, m)
     # the sculpted Buddha and Bayon tower keep a few mm2 of specks far smaller than a printed line, so the slicer decides there
     zen = name.startswith(('13', '14', '16', '17', '18'))      # rounded shapes: judged at 45 degrees and the owner's own threshold

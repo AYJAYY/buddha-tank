@@ -1,6 +1,6 @@
 # Buddha Tank
 
-Cambodian-inspired temple ruins for a small aquarium: 18 designs in 31 STL files, made to print in PETG without supports. Two of them do a job: one hides an airstone and one holds filter bacteria.
+Cambodian-inspired temple ruins for a small aquarium: 18 designs in 32 STL files, made to print in PETG without supports. Two of them do a job: one hides an airstone and one holds filter bacteria.
 
 ![All 18 designs](renders/catalogue_small.jpg)
 
@@ -30,6 +30,7 @@ Cambodian-inspired temple ruins for a small aquarium: 18 designs in 31 STL files
 | 16 | [Bayon face tower](stl/16_bayon_tower.stl), a four-faced centrepiece made to be painted ([painting notes](renders/PAINTING.md)) | 92 x 92 x 180 | 10 h |
 | 17 | Incense urn, an airstone holder whose bubbles rise like smoke: [bowl](stl/17a_urn_bowl.stl) and [lid](stl/17b_urn_lid.stl) | 68 x 56 x 71 assembled | 3 h total |
 | 18 | Living stupa, a home for filter bacteria: [base](stl/18a_stupa_base.stl), [dome](stl/18b_stupa_dome.stl) and [core](stl/18c_stupa_core.stl) | 58 x 58 x 109 assembled | 7 h 35 m total |
+| | [Foam core](stl/18d_stupa_foam_core.stl) for the living stupa, instead of the core above: has a pocket for an 18 x 18 x 45 mm piece of sponge | 37 x 37 x 63 | about 1 h 50 m |
 
 **Large centrepieces:** the same designs, scaled up with their insides reworked. Use one instead of the small version.
 
