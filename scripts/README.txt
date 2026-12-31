@@ -1,5 +1,5 @@
 Rebuild and test pieces (writes stl\, then slices with a copy of the owner's PETG presets):
-  python scripts\verify.py 2 7        (piece numbers 1-18; use Blender's bundled Python 3.10)
+  python scripts\verify.py 2 7        (piece numbers 1-19; use Blender's bundled Python 3.10)
 Renders:
   blender -b --python scripts\look.py -- 02_ruined_gateway front back
   blender -b --python scripts\lineup.py -- catalogue      (or blend, or a layout named in layouts.py)

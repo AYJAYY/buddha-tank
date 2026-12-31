@@ -23,7 +23,7 @@ def pieces():
     import temple
     table = {"3": temple.tall_tower, "5": brick.brick_wall}
     for mod, names in (("temple", {"1": "angkor_wat", "2": "gateway", "4": "collapsed_tower", "7": "gallery_ruin", "11": "stupa_and_naga",
-                                   "12": "lotus_plinth", "15": "open_tower"}), ("brick", {"6": "brick_corner"}),
+                                   "12": "lotus_plinth", "15": "open_tower", "19": "angkor_wat_pristine"}), ("brick", {"6": "brick_corner"}),
                        ("rocks", {"8": "scatter", "9": "cave_temple", "10": "cliff_shrine", "13": "zen_towers"}), ("buddha", {"14": "naga_buddha"}), ("bayon", {"16": "bayon_tower"}),
                        ("working", {"17": "incense_urn", "18": "living_stupa"})):
         try:
@@ -161,7 +161,7 @@ def test(name, m, probes, outer=None):
     vol = m.volume() / 1000
     sup = [r["support_g"] for r in (a, b, c, d)]
     dens = min(a["grams"], c["grams"]) / vol
-    ok = max(sup[::2] if zen or 'L_' in name or name[:2] in ('01', '02', '06', '07', '09', '10', '12') else sup) < .005 and area < (10 if name[:2] in ('14', '16', '17', '18') else .01) and parts == 1 and air < .5 and dens >= 1.1 and all(g >= 24.5 for g in gaps.values())
+    ok = max(sup[::2] if zen or 'L_' in name or name[:2] in ('01', '02', '06', '07', '09', '10', '12', '19') else sup) < .005 and area < (10 if name[:2] in ('14', '16', '17', '18') else .01) and parts == 1 and air < .5 and dens >= 1.1 and all(g >= 24.5 for g in gaps.values())
     grip = m.slice(.1).area()
     low = b0[5] > 60 and grip < 4 * (b0[5] - b0[2])        # tall for the area that holds it to the bed
     old = BASE.get(name[:2])

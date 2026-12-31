@@ -17,7 +17,7 @@ from manifold3d import CrossSection, Manifold, Mesh, OpType, triangulate  # noqa
 
 S, SC = 1.85, 2.5
 WALL = float(os.environ.get("WALL", .84))
-LARGE = {"01": 1.75, "14": 1.8, "15": 1.6}      # centrepiece versions: the same design, enlarged before it is hollowed
+LARGE = {"01": 1.75, "14": 1.8, "15": 1.6, "19": 1.75}      # centrepiece versions: the same design, enlarged before it is hollowed
 
 
 def sizes(n):

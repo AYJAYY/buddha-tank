@@ -207,7 +207,8 @@ def gallery(hx, hy, z, half, wall, roof):
     return add(parts) - add(cuts)
 
 
-def angkor_wat():
+def _angkor_body():
+    """The whole temple, unbroken. Designs 1 (ruined) and 19 (pristine) share it."""
     T1, T2, T3 = 12.5, 20.5, 29.0
     r1, r2, core = (48, 29.5), (38.6, 20.6), (30, 14.6)
 
@@ -226,7 +227,13 @@ def angkor_wat():
     body = add(body, steps, [box(s * 7.1 - 1.3, s * 7.1 + 1.3, -42, -28, 0, T1 + .6) for s in (-1, 1)],
                [stack([(0, rect(1.5, 1.5, s * 7.1, -40.4)), (T1 + 1, rect(1.5, 1.5, s * 7.1, -40.4)), (T1 + 1 + .6 * SC, rect(2.1, 1.7, s * 7.1, -40.4)),
                        (T1 + 4.4, rect(1.9, 1.5, s * 7.1, -40.4)), (T1 + 6, rect(.8, .8, s * 7.1, -40.4))]) for s in (-1, 1)])
-    # ruin: snapped towers and broken gallery roofs, every break open to the sky
+    return body
+
+
+def angkor_wat():
+    """Ruined: snapped towers and broken gallery roofs, every break open to the sky."""
+    body = _angkor_body()
+
     def snap(b, x, y, z, az, slope, r):
         return b - (halfspace(az, slope, (x, y, z))[0] ^ box(x - r, x + r, y - r, y + r, z - 8, 100))
     for a in ((44, -25.4, 19, -30, 40, 6.5), (-34.7, 16.7, 29.5, 140, 35, 5.4), (23.6, 8.4, 43, 40, 45, 6.6), (-22, -25.4, 19.4, -80, 35, 4.8), (44, 12, 19.2, 10, 40, 4.6)):
@@ -239,6 +246,18 @@ def angkor_wat():
             wide = [slit((44.0, 24.2, 62.2), "y", -2.2, 2.4, 6.4), slit((33.4, 12.6, 69.9), "x", 2.4, 2.4, 6.4)]
             m = cut(m, [w.scale((k / 1.75,) * 3) for w in wide])
         out.append((tag + "_angkor_wat", whole(m, "angkor"), []))
+    return out
+
+
+def angkor_wat_pristine():
+    """The same temple with nothing broken."""
+    body, out = whole(_angkor_body(), "angkor pristine"), []
+    for tag, k in sizes("19"):
+        m = sturdy(hollow(body.scale((k,) * 3), rise=1.35), neck=.5, least=1.0, z0=13 * k)
+        m = add(m, box(-13, 13, -13, 13, 0, 1.2 / k).scale((k,) * 3))    # a pad on the bed inside: enough weight to sink like the ruined one
+        # a slit leaves the end of one partition too thin to print, so it is thickened from the bed up: under the stairs, or in the large one inside the back
+        m = add(m, box(5.6, 6.7, -34.8, -33.4, 0, 5.4) if k == 1 else box(6.95, 7.95, 32.4, 33.6, 0, 5.6).scale((k / 1.75,) * 3))
+        out.append((tag + "_angkor_wat_pristine", whole(m, "angkor pristine"), []))
     return out
 
 

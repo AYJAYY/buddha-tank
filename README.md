@@ -1,10 +1,10 @@
 # Buddha Tank
 
-Cambodian-inspired temple ruins for a small aquarium: 18 designs in 32 STL files, made to print in PETG without supports. Two of them do a job: one hides an airstone and one holds filter bacteria.
+Cambodian-inspired temple ruins for a small aquarium: 19 designs in 34 STL files, made to print in PETG without supports. Two of them do a job: one hides an airstone and one holds filter bacteria.
 
-![All 18 designs](renders/catalogue_small.jpg)
+![All 19 designs](renders/catalogue_small.jpg)
 
-> **Status:** sliced and checked. Only the stupa and naga guardian have been printed so far, at an earlier, smaller size; both were then enlarged so their details read better. The living stupa (18) has been printed too and its quarter-turn lock works; its new woven core has not been printed yet. Start with the stupa (11a).
+> **Status:** sliced and checked. Only the stupa and naga guardian have been printed so far, at an earlier, smaller size; both were then enlarged so their details read better. The living stupa (18) has been printed too and its quarter-turn lock works; its new dome and wider woven core have not been printed yet, and nor has the pristine Angkor Wat (19). Start with the stupa (11a).
 
 ## The set
 
@@ -29,8 +29,9 @@ Cambodian-inspired temple ruins for a small aquarium: 18 designs in 32 STL files
 | 15 | [Open tower](stl/15_open_tower.stl), with 38 mm doorways on all four sides for larger fish | 65 x 65 x 127 | 4 h 15 m |
 | 16 | [Bayon face tower](stl/16_bayon_tower.stl), a four-faced centrepiece made to be painted ([painting notes](renders/PAINTING.md)) | 92 x 92 x 180 | 10 h |
 | 17 | Incense urn, an airstone holder whose bubbles rise like smoke: [bowl](stl/17a_urn_bowl.stl) and [lid](stl/17b_urn_lid.stl) | 68 x 56 x 71 assembled | 3 h total |
-| 18 | Living stupa, a home for filter bacteria: [base](stl/18a_stupa_base.stl), [dome](stl/18b_stupa_dome.stl) and [core](stl/18c_stupa_core.stl) | 58 x 58 x 109 assembled | 7 h 35 m total |
-| | [Foam core](stl/18d_stupa_foam_core.stl) for the living stupa, instead of the core above: has a pocket for an 18 x 18 x 45 mm piece of sponge | 37 x 37 x 63 | about 1 h 50 m |
+| 18 | Living stupa, a home for filter bacteria: [base](stl/18a_stupa_base.stl), [dome](stl/18b_stupa_dome.stl) and [core](stl/18c_stupa_core.stl) | 58 x 58 x 109 assembled | 7 h 50 m total |
+| | [Foam core](stl/18d_stupa_foam_core.stl) for the living stupa, instead of the core above: has a pocket for an 18 x 18 x 45 mm piece of sponge | 40 x 40 x 66 | 2 h 10 m |
+| 19 | [Pristine Angkor Wat](stl/19_angkor_wat_pristine.stl), design 1 with nothing broken | 98 x 73 x 69 | 4 h 55 m |
 
 **Large centrepieces:** the same designs, scaled up with their insides reworked. Use one instead of the small version.
 
@@ -39,8 +40,9 @@ Cambodian-inspired temple ruins for a small aquarium: 18 designs in 32 STL files
 | 1L | [Large Angkor Wat](stl/01L_angkor_wat.stl) | 172 x 128 x 121 | 16 h 10 m |
 | 14L | [Large Naga Buddha](stl/14L_naga_buddha.stl) | 122 x 97 x 180 | 15 h 20 m |
 | 15L | [Large open tower](stl/15L_open_tower.stl), with 62 mm doorways | 104 x 104 x 203 | 11 h 15 m |
+| 19L | [Large pristine Angkor Wat](stl/19L_angkor_wat_pristine.stl) | 172 x 128 x 121 | 15 h 35 m |
 
-*PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers. eufyMake Studio estimates longer for the large pieces: about 21 hours each for the large Angkor Wat and Buddha, and 13 for the large open tower.
+*PrusaSlicer estimates for an AnkerMake M5C at 0.2 mm layers. eufyMake Studio estimates longer for the large pieces: about 21 hours each for the large Angkor Wats and Buddha, and 13 for the large open tower.
 
 ## Printing
 
@@ -96,7 +98,7 @@ Rendered from the STL files at true scale, so the spacing is realistic. All but 
 
 ![Large open tower layout](renders/layout_large_open_tower.png)
 
-**Long tank:** all 18 designs in a 20 gallon long (30 x 12 x 12 inches)
+**Long tank:** designs 1 to 18 in a 20 gallon long (30 x 12 x 12 inches)
 
 ![Long tank layout](renders/layout_long_tank.png)
 
@@ -106,5 +108,5 @@ Rendered from the STL files at true scale, so the spacing is realistic. All but 
 |---|---|
 | `stl/` | Print-ready models |
 | `renders/` | Catalogue, layouts, and front and back views of each piece |
-| `aquarium_set.blend` | Blender scene with the 18 designs (without the large copies, to keep the file small) |
+| `aquarium_set.blend` | Blender scene with designs 1 to 18 (without 19 and the large copies, to keep the file small) |
 | `scripts/` | Python scripts that generate, test and render the models. Setup is in [scripts/README.txt](scripts/README.txt) |

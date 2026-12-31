@@ -25,12 +25,12 @@ python -m pip install --target scripts\vendor manifold3d==4.0.0
 
 ## Commands
 
-`python` below means the bundled Python. Pieces are numbered 1-18; 8, 11, 13, 17 and 18 produce several STLs, and 1, 14 and 15 also produce a large copy (`01L_`, `14L_`, `15L_`).
+`python` below means the bundled Python. Pieces are numbered 1-19; 8, 11, 13, 17 and 18 produce several STLs, and 1, 14, 15 and 19 also produce a large copy (`01L_`, `14L_`, `15L_`, `19L_`).
 
 ```
 python scripts/verify.py 3              # build piece 3, overwrite its STL, run every test
 python scripts/verify.py 2 7            # several pieces, one after another
-SIZE=small python scripts/verify.py 14   # only one size of 1, 14 or 15 (small or large)
+SIZE=small python scripts/verify.py 14   # only one size of 1, 14, 15 or 19 (small or large)
 python scripts/pairs.py                 # large copies are still the same design as the small ones
 python scripts/hang.py stl/X.stl        # layers that start in mid-air or step out too far
 python scripts/floating.py stl/X.stl proper      # islands printed on nothing, read from the real toolpath (proper, works or buddha)
@@ -44,7 +44,7 @@ blender -b --python scripts/badge.py -- catalogue     # badged JPG copies; no na
 python scripts/layouts.py               # check that layout parts fit the tank and do not overlap
 ```
 
-There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9, 10 and 14. Pieces are independent, so run separate processes in parallel (about four at a time). **Large 1 and 14 are the exception: run one at a time**, since each needs up to 7 GB or more. `DRAFT=_draft` makes a quick low-quality `lineup.py` render under that suffix. The full catalogue render takes around 10 minutes.
+There is no separate build or lint step; `verify.py` is the build and the test suite. It takes seconds for simple pieces and several minutes for 1, 9, 10, 14 and 19. Pieces are independent, so run separate processes in parallel (about four at a time). **Large 1, 14 and 19 are the exception: run one at a time**, since each needs up to 7 GB or more. `DRAFT=_draft` makes a quick low-quality `lineup.py` render under that suffix. The full catalogue render takes around 10 minutes.
 
 ## Architecture
 
@@ -70,11 +70,13 @@ Each design function returns a list of `(name, solid, probes)`. The name's numer
 
 **`bayon.py`** (piece 16) is sculpted the same way, reusing `buddha.py`'s shapes and approved face, but computes one quarter and mirrors it. It is a centrepiece to be painted, so colour areas meet at steps or grooves (`AREAS`). `hollow()` shreds it into thousands of cells, so it has its own `chamber()`: one smooth cavity, with slots wide enough to survive an epoxy coat. `paint.py` renders the painted mock-up.
 
-**Two sizes:** `solid.LARGE` holds the scale of each large centrepiece, and `sizes()` makes the design function build both from the same drawing, so one change alters both. Only the hollowing differs (chamber size, air slits, `underfill()`). After changing 1, 14 or 15, rebuild both sizes and run `pairs.py`.
+**Two sizes:** `solid.LARGE` holds the scale of each large centrepiece, and `sizes()` makes the design function build both from the same drawing, so one change alters both. Only the hollowing differs (chamber size, air slits, `underfill()`). After changing 1, 14, 15 or 19, rebuild both sizes and run `pairs.py`.
+
+**Angkor Wat twice:** 1 (ruined) and 19 (pristine) share `_angkor_body()`, so a change to the drawing means rebuilding both. Their hollows differ, so each has its own small repairs, placed by hand for the current chambers: re-check them with `floating.py` after any change. 19 is not in the tank layouts or `aquarium_set.blend`, which is close to GitHub's size limit.
 
 **Feet:** `foot()` keeps a flat ring inside the base of the open towers and the Bayon, because tall pieces with thin walls came off the bed. `verify.py` prints the bed contact and warns when it is low.
 
-**`working.py`** (17 incense urn, 18 living stupa) makes parts that lock with a quarter turn. `STONE`, `HOSE`, `GAP` and `HOLE` are the fits; the owner's airstone is about 15 mm wide and 25-30 mm long, and it sets how small the urn can be. `K` and `KS` scale only the outside. The owner found the first versions, half as big again, too large. `dense()` cuts hairline splits into thick places so the slicer fills them solid and the part sinks; `solid.PLAIN` keeps the version without splits for measuring air. The assembled heights and turn are in `PARTS` in `layouts.py`. The stupa's core is woven from one-line strands (`STRAND`, `PITCH`, `COURSE`, `PROFILE`), chosen by surface per volume both clean and with a 0.1-0.15 mm bacterial film; it replaced straight channels, which lose surface as the film grows. Courses stay aligned so 1 mm shafts run straight down: staggering them looks finer but clogs at 0.5 mm. The owner ranks surface and clogging above stringing. It is all short bridges, so `verify.py` tests 18c and 18d with its own `woven()` (support off, reach, floating islands, missing strands) instead of the overhang rules. `18d_stupa_foam_core` is an alternative to 18c with a pocket for a sponge (`FOAM`), open underneath; `pocket()` closes it one `PITCH` every second course, and a full strand may only start where the course below already has strand ends to carry it. It is left out of the catalogue, layouts and `PARTS`, since it cannot be seen from outside.
+**`working.py`** (17 incense urn, 18 living stupa) makes parts that lock with a quarter turn. `STONE`, `HOSE`, `GAP` and `HOLE` are the fits; the owner's airstone is about 15 mm wide and 25-30 mm long, and it sets how small the urn can be. `K` and `KS` scale only the outside. The owner found the first versions, half as big again, too large. `dense()` cuts hairline splits into thick places so the slicer fills them solid and the part sinks; `solid.PLAIN` keeps the version without splits for measuring air. The stupa's cores can only be as wide as the dome's mouth (`MOUTH`), because the dome is lowered over them; `PROFILE` must also clear the dome all the way up. The mouth was widened from 38 to 40.5 mm by thinning the skirt to 1.26 mm, so current cores do not fit domes printed before that. The base must not change: the owner has printed it. The assembled heights and turn are in `PARTS` in `layouts.py`. The stupa's core is woven from one-line strands (`STRAND`, `PITCH`, `COURSE`, `PROFILE`), chosen by surface per volume both clean and with a 0.1-0.15 mm bacterial film; it replaced straight channels, which lose surface as the film grows. Courses stay aligned so 1 mm shafts run straight down: staggering them looks finer but clogs at 0.5 mm. The owner ranks surface and clogging above stringing. It is all short bridges, so `verify.py` tests 18c and 18d with its own `woven()` (support off, reach, floating islands, missing strands) instead of the overhang rules. `18d_stupa_foam_core` is an alternative to 18c with a pocket for a sponge (`FOAM`), open underneath; `pocket()` closes it one `PITCH` every second course, and a full strand may only start where the course below already has strand ends to carry it. It is left out of the catalogue, layouts and `PARTS`, since it cannot be seen from outside.
 
 **`field.py`** is the old V2 voxel sculpting engine. `verify.py` uses its flooding and gap measurements, and `buddha.py` its mesher.
 

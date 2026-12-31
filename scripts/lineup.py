@@ -16,7 +16,7 @@ from layouts import CUBE, LAYOUTS, PARTS, TANKS
 
 NAMES = ["1  Angkor Wat", "2  Ruined gateway", "3  Tall tower", "4  Collapsed tower", "5  Brick temple wall", "6  Brick corner",
          "7  Gallery ruin", "8  Scatter, 6 parts", "9  Cave temple", "10  Cliff shrine", "11  Stupa + naga", "12  Lotus plinth", "13  Zen rock towers", "14  Naga Buddha", "15  Open tower", "16  Bayon face tower",
-         "17  Incense urn", "18  Living stupa", "1L  Large Angkor Wat", "14L  Large Naga Buddha", "15L  Large open tower"]
+         "17  Incense urn", "18  Living stupa", "1L  Large Angkor Wat", "14L  Large Naga Buddha", "15L  Large open tower", "19  Pristine Angkor Wat", "19L  Large pristine Angkor"]
 SCATTER = {"08a": (-17, 16, 8), "08b": (28, 16, 0), "08c": (-32, -10, 15), "08d": (4, -12, -12), "08e": (43, -9, 20), "08f": (50, 18, 0)}
 
 
@@ -76,7 +76,7 @@ def place(prefix, x, y, r, mat):
 def catalogue(mat, render=True):
     white = material("label", (.9, .9, .85), emit=1.2)
     spots = [(n % 6 * 128, -(n // 6) * 188) for n in range(12)] + [(n * 128, -484) for n in range(6)]      # tall pieces, so these rows sit lower
-    spots += [(x, -806) for x in (90, 320, 550)]
+    spots += [(x, -806) for x in (90, 320, 550)] + [(215, -1055), (425, -1055)]
     for n, (x, y) in enumerate(spots if render else spots[:18]):
         if n == 7:
             for k, (dx, dy, r) in SCATTER.items():
@@ -88,7 +88,7 @@ def catalogue(mat, render=True):
             load("13a", x - 30, y, 15, mat=mat)
             load("13b", x + 30, y, 15, mat=mat)
         else:
-            ob = place(f"{n + 1:02d}" if n < 18 else ("01L", "14L", "15L")[n - 18], x, y + {11: 14, 15: 10}.get(n, 0), {5: 10, 6: -20, 11: 14, 15: -14, 16: 24, 17: 20, 20: 16}.get(n, 24), mat)
+            ob = place(f"{n + 1:02d}" if n < 18 else ("01L", "14L", "15L", "19_", "19L")[n - 18].rstrip("_"), x, y + {11: 14, 15: 10}.get(n, 0), {5: 10, 6: -20, 11: 14, 15: -14, 16: 24, 17: 20, 20: 16}.get(n, 24), mat)
             if n == 5:                                      # its origin is the corner, so centre it
                 ob.location.x -= 28
                 ob.location.y += 24
@@ -108,14 +108,15 @@ def catalogue(mat, render=True):
     slab("floor", -1100, 1800, -1800, 1000, -3, 0, material("floor", (.02, .023, .028)))
     s = bpy.context.scene
     s.cycles.samples = 110
-    s.render.resolution_x, s.render.resolution_y = 4300, 3900
+    s.render.resolution_x, s.render.resolution_y = 4300, 4600
     if os.environ.get("DRAFT"):
         s.cycles.samples, s.render.resolution_percentage = 12, 30
     c = (320, -420, 20)
     area((-330, -760, 1000), c, 6.6e7, 330, (1, .95, .88))
     area((1150, 60, 760), c, 2.6e7, 500, (.75, .85, 1))
-    s.camera.data.type, s.camera.data.ortho_scale = "ORTHO", 800
-    K.shoot("catalogue" + os.environ.get("DRAFT", ""), c, -90, 40, 1900)
+    area((-60, -1600, 900), (320, -1080, 20), 1.7e7, 300, (1, .95, .88))       # the last row
+    s.camera.data.type, s.camera.data.ortho_scale = "ORTHO", 856
+    K.shoot("catalogue" + os.environ.get("DRAFT", ""), (320, -521, 20), -90, 40, 1900)
 
 
 def bubbles(x, y, top):

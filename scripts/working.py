@@ -160,9 +160,10 @@ def incense_urn(h=.35):
 # ---------- 18 living stupa ----------
 DECK = 8.                  # height the core stands at
 STRAND, PITCH, COURSE = .42, 1.5, .5                  # the core's weave: strand width (one printed line), spacing, height of a course
-PROFILE = [(0, 18.4), (46.5, 18.4), (51.5, 16.4), (56.5, 12.4), (63, 5.6)]      # the core's (height, radius), about 1 mm inside the dome
+PROFILE = [(0, 19.9), (43, 19.9), (46.5, 18.6), (49, 17.7), (51.8, 17.6), (66, 3.8)]      # the core's (height, radius). It must pass through the dome's MOUTH
 FOAM = (18., 45.)          # the foam core's pocket: width (a multiple of 2 PITCH) and height of the sponge block
 SKIRT = 21.5
+MOUTH = SKIRT - 1.26       # inner radius of the dome's skirt, which is three printed lines thick
 KS = .64                   # scale of the dome's heights; walls, screens and lock stay in real mm
 
 
@@ -212,7 +213,7 @@ def stupa_dome():
         z, r = z + 1.4 + r * .2 * SC, r * .82
     sp += [(z + 1, ngon(1.5, 24)), (z + 4.2, ngon(2.2, 24)), (z + 7.5, ngon(1, 24))]
     m = add(m, bands, ribs, cap, stack(sp), lugs(SKIRT, 2.9))
-    room = [(0, -1), (SKIRT - 2.5, -1), (SKIRT - 2.5, up + 36 * KS)] + [(at(z * KS) - 2.2, up + z * KS) for z in (46, 53)] + [(13.4, up + 61 * KS), (5.6, up + 73.2 * KS), (0, up + 73.2 * KS + 5.6)]
+    room = [(0, -1), (MOUTH, -1), (MOUTH, up + 36 * KS)] + [(at(z * KS) - 2.2, up + z * KS) for z in (46, 53)] + [(13.4, up + 61 * KS), (5.6, up + 73.2 * KS), (0, up + 73.2 * KS + 5.6)]
     m = cut(m, widen(m, ring(room), 2.1, 10, rise=1.), box(-60, 60, -60, 60, -5, 0))
     screens = [turn(add(diamonds(7.2, up + 9.5, up + 46 * KS, 5.2, -10)), 45 * k) for k in range(8)]
     vents = [turn(slit((0, -7, up + 60 * KS), "y", -30, 3., 6), 45 * k) for k in range(8)] + [turn(slit((0, -2.5, c + .6), "y", -30, 2.4, 3.4), 90 * k) for k in range(4)]
