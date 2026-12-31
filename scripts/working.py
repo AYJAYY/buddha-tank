@@ -190,8 +190,9 @@ def stupa_base():
     keep = 12.8
     screens = [turn(add(diamonds(keep, 4.2, 14.5, 5.4, -15)), 90 * k) for k in range(4)]
     m = cut(m, screens)
-    bars = cut(add([box(-r, r, y - .84, y + .84, 0, DECK) for y in (-9, 0, 9)]), [slit((x, 0, 1.6), "y", 50, 4, 5.6).translate((0, -25, 0)) for x in (-15, -9, -3, 3, 9, 15)])
-    m = add(m, bars ^ prism(ngon(r - .8, 64), 0, DECK))      # the core stands on these, above a space that feeds every channel from the screens
+    bars = cut(add([box(-30, 30, y - .84, y + .84, 0, DECK) for y in (-9, 0, 9)]), [slit((x, 0, 1.6), "y", 50, 4, 5.6).translate((0, -25, 0)) for x in (-15, -9, -3, 3, 9, 15)])
+    # the core stands on these, above a space that feeds every channel from the screens. They run into the walls at both ends, stopping .6 mm behind the outer face
+    m = add(m, bars ^ prism(off(Q, -.6), 0, DECK))
     return dense(whole(m, "stupa base"), "stupa base"), top
 
 

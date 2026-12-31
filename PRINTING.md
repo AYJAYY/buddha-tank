@@ -39,7 +39,7 @@ The thin upright walls inside the hollow pieces are part of the model. Leave the
 | 16_bayon_tower | 92 x 92 x 180 | 111 g | 10 h | 8 h 15 m |
 | 17a_urn_bowl | 68 x 56 x 36 | 18 g | 1 h 35 m | 1 h 20 m |
 | 17b_urn_lid | 51 x 51 x 48 | 14 g | 1 h 20 m | 1 h |
-| 18a_stupa_base | 58 x 58 x 26 | 29 g | 2 h 55 m | 2 h 20 m |
+| 18a_stupa_base | 58 x 58 x 26 | 30 g | 2 h 55 m | 2 h 20 m |
 | 18b_stupa_dome | 52 x 52 x 93 | 25 g | 2 h 20 m | 1 h 45 m |
 | 18c_stupa_core | 40 x 40 x 66 | 26 g | 2 h 35 m | 2 h 05 m |
 | 18d_stupa_foam_core (instead of 18c) | 40 x 40 x 66 | 22 g | 2 h 10 m | 1 h 45 m |
@@ -80,7 +80,7 @@ Made for a small cylinder airstone, about 15 mm wide and 25-30 mm long, on ordin
 
 The removable core is a block woven from single printed lines, with about 1,500 cm2 (1.6 square feet) of surface, in a shape that fills the dome. It is 39.8 mm wide, where the previous woven core was 36.8 mm and had 1,300 cm2.
 
-**Already printed a stupa? Print the new dome (18b) as well as the core.** The new cores are too wide to pass through the mouth of the old dome, which was 38 mm; the new mouth is 40.5 mm. The base (18a) and the lock are unchanged, so keep your base. The older, narrower cores also fit the new dome.
+**Already printed a stupa? Print the new dome (18b) as well as the core.** The new cores are too wide to pass through the mouth of the old dome, which was 38 mm; the new mouth is 40.5 mm. A base (18a) you have already printed still fits, because the lock is unchanged. The current base is stronger: the three bars under the core now run into the side walls, where they used to stand only on the thin floor ring. The older, narrower cores also fit the new dome.
 
 The new dome looks the same outside, but its skirt is thinner: 1.3 mm instead of 2.5. Print it with the 8 mm outer brim, and turn it by the body, not by squeezing the skirt.
 
